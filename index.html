@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#173c37">
+<meta name="description" content="Maranatha Baptist Church 2027 New Testament reading plan. Read one chapter each weekday and track your progress.">
+<title>MBC · New Testament Reading Plan 2027</title>
+<style>
+/* Color palette and shared page defaults. */
+:root {
+  --pine: #173c37;
+  --pine2: #24574d;
+  --gold: #d1a95f;
+  --cream: #f6f3eb;
+  --paper: #fffefa;
+  --ink: #25312f;
+  --muted: #74817c;
+  --line: #e7e4da;
+  --mint: #e7f0e9;
+  --shadow: 0 18px 48px #183b3212;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--ink);
+  background: var(--cream);
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(ellipse at 12% 4%, #eadfc9 0, transparent 29rem), var(--cream);
+}
+button, input { font: inherit; }
+button { cursor: pointer; }
+
+/* Main layout, church branding, and hero progress area. */
+.shell { max-width: 1120px; margin: auto; padding: 32px 28px 42px; }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 28px; }
+.brand { display: flex; align-items: center; gap: 12px; color: var(--pine); font-weight: 760; letter-spacing: .02em; }
+.mark { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 14px; background: var(--pine); color: #fff; font: 20px Georgia, serif; }
+.brand small { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; font-weight: 550; letter-spacing: .12em; text-transform: uppercase; }
+.top-actions { display: flex; align-items: center; gap: 10px; }
+.icon-btn, .outline-btn { padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--pine); font-weight: 650; }
+.outline-btn:hover, .icon-btn:hover { border-color: var(--gold); }
+.hero { position: relative; overflow: hidden; margin-bottom: 22px; padding: 35px 38px; border-radius: 24px; background: var(--pine); color: #fff; box-shadow: var(--shadow); }
+.hero::after { position: absolute; top: -160px; right: -70px; width: 380px; height: 380px; border: 1px solid #ffffff1f; border-radius: 50%; box-shadow: 0 0 0 42px #ffffff09, 0 0 0 84px #ffffff07; content: ""; }
+.eyebrow { color: #e6c987; font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+.hero h1 { max-width: 650px; margin: 11px 0 10px; font: 500 clamp(30px, 5vw, 52px)/1.05 Georgia, "Times New Roman", serif; letter-spacing: -.035em; }
+.hero p { max-width: 570px; margin: 0; color: #d0ded8; line-height: 1.6; }
+.hero-bottom { display: flex; align-items: center; gap: 18px; max-width: 590px; margin-top: 25px; }
+.progress-track { flex: 1; overflow: hidden; height: 7px; border-radius: 10px; background: #ffffff2c; }
+.progress-fill { width: 0; height: 100%; border-radius: inherit; background: var(--gold); transition: width .25s; }
+.progress-copy { color: #e9eee9; font-size: 13px; white-space: nowrap; }
+
+/* Calendar and individual reading day cards. */
+.layout { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(260px, .75fr); gap: 22px; align-items: start; }
+.calendar-card, .side-card { border: 1px solid var(--line); border-radius: 20px; background: var(--paper); box-shadow: var(--shadow); }
+.calendar-card { padding: 24px; }
+.calendar-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 18px; }
+.calendar-head h2 { margin: 0; color: var(--pine); font: 500 27px Georgia, serif; }
+.month-nav { display: flex; gap: 7px; }
+.month-nav button { width: 38px; height: 38px; border: 1px solid var(--line); border-radius: 11px; background: white; color: var(--pine); font-size: 18px; }
+.month-nav button:disabled { opacity: .35; cursor: not-allowed; }
+.calendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 7px; }
+.dow { padding: 7px 0; color: var(--muted); font-size: 10px; font-weight: 750; letter-spacing: .08em; text-align: center; text-transform: uppercase; }
+.day { position: relative; display: flex; min-height: 91px; flex-direction: column; gap: 5px; padding: 9px 8px; border: 1px solid var(--line); border-radius: 12px; background: #fff; transition: .15s; }
+.day.empty { border-color: transparent; background: transparent; }
+.day.today { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
+.day.done { border-color: #d3e2d7; background: var(--mint); }
+.day-num { color: var(--muted); font-size: 11px; font-weight: 700; }
+.day-reading { color: var(--pine); font: 600 12px/1.22 Georgia, serif; letter-spacing: -.01em; }
+.day-reflection { color: var(--muted); font-size: 10px; line-height: 1.25; }
+.day-check { position: absolute; top: 6px; right: 7px; width: 16px; height: 16px; accent-color: var(--pine); cursor: pointer; }
+.day:has(.day-check) { padding-right: 20px; }
+.day.weekend { background: #faf9f5; }
+.calendar-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 15px; color: var(--muted); font-size: 11px; }
+.legend { display: flex; align-items: center; gap: 7px; }
+.legend i { width: 10px; height: 10px; border: 1px solid #d3e2d7; border-radius: 3px; background: var(--mint); }
+
+/* Progress summary, optional participant sync, and church note. */
+.sidebar { display: grid; gap: 16px; }
+.side-card { padding: 21px; }
+.side-title { margin: 0 0 8px; color: var(--pine); font: 500 21px Georgia, serif; }
+.side-sub { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.stat-row { display: flex; align-items: flex-end; justify-content: space-between; margin: 20px 0 10px; }
+.stat-big { color: var(--pine); font: 500 39px Georgia, serif; }
+.stat-label { padding-bottom: 6px; color: var(--muted); font-size: 12px; }
+.mini-track { overflow: hidden; height: 6px; border-radius: 10px; background: #eeece5; }
+.mini-track span { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--gold); }
+.week-note { display: flex; align-items: flex-start; gap: 12px; margin-top: 17px; padding: 13px; border-radius: 13px; background: #f5f4ee; }
+.note-icon { display: grid; flex: 0 0 33px; height: 33px; place-items: center; border-radius: 10px; background: #ebe4d3; color: var(--pine); }
+.week-note b { display: block; margin: 1px 0 4px; color: var(--pine); font-size: 12px; }
+.week-note p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.45; }
+.form-label { display: block; margin: 15px 0 7px; color: var(--pine); font-size: 11px; font-weight: 750; }
+.name-input { width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 11px; outline: none; background: #fff; color: var(--ink); }
+.name-input:focus { border-color: var(--pine2); box-shadow: 0 0 0 3px #24574d18; }
+.sync-btn { width: 100%; margin-top: 10px; padding: 12px; border: 0; border-radius: 11px; background: var(--pine); color: white; font-weight: 700; }
+.sync-btn:hover { background: var(--pine2); }
+.sync-status { min-height: 15px; margin: 8px 0 0; color: var(--muted); font-size: 11px; line-height: 1.45; }
+.church { color: var(--muted); font-size: 12px; line-height: 1.5; }
+.church strong { color: var(--pine); }
+
+/* Help dialog and temporary confirmation message. */
+.modal-backdrop { position: fixed; z-index: 5; inset: 0; display: none; place-items: center; padding: 18px; background: #10211dcc; }
+.modal-backdrop.open { display: grid; }
+.modal { width: min(100%, 480px); padding: 25px; border-radius: 20px; background: var(--paper); box-shadow: 0 24px 80px #0004; }
+.modal h2 { margin: 0 0 12px; color: var(--pine); font: 500 26px Georgia, serif; }
+.modal p, .modal li { color: #53615c; font-size: 13px; line-height: 1.55; }
+.modal ol { padding-left: 20px; }
+.modal code { font-size: 11px; overflow-wrap: anywhere; }
+.modal-close { float: right; border: 0; background: transparent; color: var(--muted); font-size: 22px; }
+.modal .outline-btn { margin-top: 5px; }
+.toast { position: fixed; z-index: 8; bottom: 18px; left: 50%; padding: 11px 16px; transform: translate(-50%, 20px); border-radius: 12px; background: var(--pine); color: #fff; font-size: 12px; opacity: 0; pointer-events: none; box-shadow: var(--shadow); transition: .2s; }
+.toast.show { transform: translate(-50%, 0); opacity: 1; }
+footer { margin-top: 24px; color: var(--muted); font-size: 11px; text-align: center; }
+
+/* Tablet and phone layout adjustments. */
+@media (max-width: 780px) {
+  .shell { padding: 20px 16px 28px; }
+  .hero { padding: 28px 24px; }
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sidebar .side-card:first-child { grid-column: 1 / -1; }
+  .day { min-height: 82px; }
+  .calendar-card { padding: 18px; }
+}
+@media (max-width: 520px) {
+  .shell { padding: 14px 10px 24px; }
+  .topbar { margin-bottom: 17px; }
+  .brand { font-size: 13px; }
+  .mark { width: 37px; height: 37px; }
+  .top-actions .outline-btn { padding: 9px 10px; font-size: 11px; }
+  .hero { padding: 25px 20px; border-radius: 18px; }
+  .hero p { font-size: 13px; }
+  .layout { gap: 14px; }
+  .calendar-card { padding: 14px 9px; border-radius: 16px; }
+  .calendar-head { padding: 0 5px; }
+  .calendar-head h2 { font-size: 23px; }
+  .month-nav button { width: 34px; height: 34px; }
+  .calendar { gap: 3px; }
+  .dow { padding: 4px 0; font-size: 8px; }
+  .day { min-height: 66px; gap: 3px; padding: 6px 4px; border-radius: 8px; }
+  .day:has(.day-check) { padding-right: 15px; }
+  .day-num { font-size: 10px; }
+  .day-reading { font-size: 9px; line-height: 1.14; }
+  .day-reflection { font-size: 8px; line-height: 1.12; }
+  .day-check { top: 4px; right: 3px; width: 12px; height: 12px; margin: 0; }
+  .calendar-foot { gap: 8px; padding: 0 4px; font-size: 9px; }
+  .sidebar { grid-template-columns: 1fr; }
+  .sidebar .side-card:first-child { grid-column: auto; }
+  .side-card { padding: 18px; }
+  .hero-bottom { gap: 10px; }
+}
+@media (max-width: 350px) {
+  .calendar { gap: 2px; }
+  .day { min-height: 59px; padding: 4px 2px; }
+  .day-reading { font-size: 8px; }
+  .day:has(.day-check) { padding-right: 12px; }
+  .day-check { width: 10px; height: 10px; }
+}
+</style>
+</head>
+<body>
+  <main class="shell">
+    <!-- Church name and link to the instructions. -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="mark">M</div>
+        <div>
+          Maranatha Baptist Church
+          <small>Grow in the Word · 2027</small>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="outline-btn" id="howBtn" type="button">How it works</button>
+      </div>
+    </header>
+
+    <!-- Year theme and overall chapter progress. -->
+    <section class="hero">
+      <div class="eyebrow">A year in the New Testament</div>
+      <h1>One chapter at a time.</h1>
+      <p>Read one chapter each weekday. Use the weekends to reflect, catch up, and let the Word take root.</p>
+      <div class="hero-bottom">
+        <div class="progress-track">
+          <div class="progress-fill" id="heroFill"></div>
+        </div>
+        <div class="progress-copy"><strong id="heroCount">0</strong> / 260 chapters</div>
+      </div>
+    </section>
+
+    <div class="layout">
+      <!-- Calendar is filled in by JavaScript for the selected month. -->
+      <section class="calendar-card" aria-label="Reading calendar">
+        <div class="calendar-head">
+          <h2 id="monthTitle">January 2027</h2>
+          <div class="month-nav">
+            <button id="prevMonth" type="button" aria-label="Previous month">‹</button>
+            <button id="nextMonth" type="button" aria-label="Next month">›</button>
+          </div>
+        </div>
+        <div class="calendar" id="calendar"></div>
+        <div class="calendar-foot">
+          <span class="legend"><i></i> Completed reading</span>
+          <span>Weekends · reflection &amp; catch-up</span>
+        </div>
+      </section>
+
+      <aside class="sidebar">
+        <!-- Personal totals are calculated from the saved checkmarks. -->
+        <section class="side-card">
+          <h2 class="side-title">Your journey</h2>
+          <p class="side-sub">Your checkmarks are saved on this device automatically.</p>
+          <div class="stat-row">
+            <span class="stat-big">
+              <span id="statCount">0</span>
+              <span style="font-size: 20px; color: #9ba49e">/ 260</span>
+            </span>
+            <span class="stat-label">chapters read</span>
+          </div>
+          <div class="mini-track"><span id="sideFill"></span></div>
+          <div class="week-note">
+            <div class="note-icon">✦</div>
+            <div>
+              <b>A little space to reflect</b>
+              <p>Saturday and Sunday are open for prayer, review, or catching up on a chapter.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Optional participant count sync to the church's Google Sheet. -->
+        <section class="side-card">
+          <h2 class="side-title">Join the church tracker</h2>
+          <p class="side-sub">Add a name to share your chapter count with MBC. Your reading checkmarks remain private on this device.</p>
+          <label class="form-label" for="memberName">Name or nickname</label>
+          <input class="name-input" id="memberName" maxlength="50" autocomplete="name" placeholder="How should we call you?">
+          <button class="sync-btn" id="syncBtn" type="button">Save participant update</button>
+          <p class="sync-status" id="syncStatus" role="status">Optional · your progress stays on this device unless you join.</p>
+        </section>
+
+        <!-- Church identity and year theme. -->
+        <section class="side-card church">
+          <strong>Maranatha Baptist Church</strong><br>
+          New Testament Reading Plan · 2027<br>
+          <span>“Your word is a lamp to my feet and a light to my path.” — Psalm 119:105</span>
+        </section>
+      </aside>
+    </div>
+
+    <footer>Made for the MBC family · Your personal reading progress is stored in this browser.</footer>
+  </main>
+
+  <!-- First-visit instructions dialog. JavaScript opens it when no name is saved. -->
+  <div class="modal-backdrop" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="modal">
+      <button class="modal-close" id="closeModal" type="button" aria-label="Close">×</button>
+      <h2 id="helpTitle">A simple daily rhythm</h2>
+      <ol>
+        <li>Choose a weekday and read the chapter shown on the calendar.</li>
+        <li>Tap its checkbox to mark it complete. Your progress saves automatically on this device.</li>
+        <li>Weekends and December 31 are set aside for reflection or catching up.</li>
+        <li>To join the optional church tracker, enter your name and save an update. Your church administrator must configure the Apps Script URL in this page before sync can be enabled.</li>
+      </ol>
+      <button class="outline-btn" id="doneHelp" type="button">Got it</button>
+    </div>
+  </div>
+
+  <!-- Short-lived message for save and sync feedback. -->
+  <div class="toast" id="toast" role="status"></div>
+<script>
+(() => {
+  'use strict';
+
+  // Paste the deployed Google Apps Script Web App URL here to enable syncing.
+  const TRACKER_URL = 'https://script.google.com/macros/s/AKfycbz-M96NjfmWQJiruEAcn9PedehdOFffLBH8wrUhSA48xHBTdn7HIOyuJHeXkIKiCbxK/exec';
+  const STORAGE_KEY = 'mbc-nt-reading-2027';
+  const MONTHS = [
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December'
+  ];
+  const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+  // Chapter count for each New Testament book, in reading order.
+  const BOOKS = [
+    ['Matthew', 28], ['Mark', 16], ['Luke', 24], ['John', 21],
+    ['Acts', 28], ['Romans', 16], ['1 Corinthians', 16], ['2 Corinthians', 13],
+    ['Galatians', 6], ['Ephesians', 6], ['Philippians', 4], ['Colossians', 4],
+    ['1 Thessalonians', 5], ['2 Thessalonians', 3], ['1 Timothy', 6], ['2 Timothy', 4],
+    ['Titus', 3], ['Philemon', 1], ['Hebrews', 13], ['James', 5],
+    ['1 Peter', 5], ['2 Peter', 3], ['1 John', 5], ['2 John', 1],
+    ['3 John', 1], ['Jude', 1], ['Revelation', 22]
+  ];
+
+  // Cache frequently used page elements in one place.
+  const ui = {
+    calendar: document.getElementById('calendar'),
+    monthTitle: document.getElementById('monthTitle'),
+    previousMonth: document.getElementById('prevMonth'),
+    nextMonth: document.getElementById('nextMonth'),
+    heroCount: document.getElementById('heroCount'),
+    statCount: document.getElementById('statCount'),
+    heroFill: document.getElementById('heroFill'),
+    sideFill: document.getElementById('sideFill'),
+    memberName: document.getElementById('memberName'),
+    syncButton: document.getElementById('syncBtn'),
+    syncStatus: document.getElementById('syncStatus'),
+    helpModal: document.getElementById('helpModal'),
+    toast: document.getElementById('toast')
+  };
+
+  // App state is saved locally. The sheet receives only name and chapter count.
+  const plan = buildReadingPlan();
+  const state = loadState();
+  let visibleMonth = getInitialMonth();
+  let toastTimer;
+
+  ui.memberName.value = state.name;
+  renderCalendar();
+  registerEventListeners();
+
+  // First-time visitors see the instructions until they save a name.
+  if (!state.name.trim()) {
+    openHelp();
+  }
+
+  function buildReadingPlan() {
+    const chapters = BOOKS.flatMap(([book, count]) =>
+      Array.from({ length: count }, (_, index) => `${book} ${index + 1}`)
+    );
+    const readingPlan = {};
+    let chapterIndex = 0;
+
+    for (let date = new Date(2027, 0, 1); date <= new Date(2027, 11, 31); date.setDate(date.getDate() + 1)) {
+      const key = toDateKey(date);
+      const isWeekend = date.getDay() === 0 || date.getDay() === 6;
+
+      if (!isWeekend && chapterIndex < chapters.length) {
+        readingPlan[key] = { reading: chapters[chapterIndex], reflection: false };
+        chapterIndex += 1;
+      } else {
+        readingPlan[key] = { reading: '', reflection: true };
+      }
+    }
+
+    return readingPlan;
+  }
+
+  function loadState() {
+    const defaults = { done: [], deviceId: createDeviceId(), name: '' };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (saved && typeof saved === 'object') {
+        return {
+          ...defaults,
+          ...saved,
+          done: Array.isArray(saved.done) ? saved.done : [],
+          name: typeof saved.name === 'string' ? saved.name : ''
+        };
+      }
+    } catch {
+      // Use the default state when saved browser data is invalid or unavailable.
+    }
+
+    return defaults;
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      showToast('Could not save in this browser.');
+    }
+  }
+
+  // Draw the selected month, including empty cells before the first date.
+  function renderCalendar() {
+    ui.monthTitle.textContent = `${MONTHS[visibleMonth]} 2027`;
+    ui.previousMonth.disabled = visibleMonth === 0;
+    ui.nextMonth.disabled = visibleMonth === 11;
+    ui.calendar.replaceChildren();
+
+    WEEKDAYS.forEach((weekday) => {
+      const heading = document.createElement('div');
+      heading.className = 'dow';
+      heading.textContent = weekday;
+      ui.calendar.append(heading);
+    });
+
+    const firstWeekday = new Date(2027, visibleMonth, 1).getDay();
+    const daysInMonth = new Date(2027, visibleMonth + 1, 0).getDate();
+
+    for (let index = 0; index < firstWeekday; index += 1) {
+      const emptyCell = document.createElement('div');
+      emptyCell.className = 'day empty';
+      ui.calendar.append(emptyCell);
+    }
+
+    for (let dayNumber = 1; dayNumber <= daysInMonth; dayNumber += 1) {
+      const date = new Date(2027, visibleMonth, dayNumber);
+      const dateKey = toDateKey(date);
+      const schedule = plan[dateKey];
+      const isComplete = state.done.includes(dateKey);
+      ui.calendar.append(createDayCell(date, dateKey, schedule, isComplete));
+    }
+
+    updateProgress();
+  }
+
+  function createDayCell(date, dateKey, schedule, isComplete) {
+    const dayCell = document.createElement('div');
+    dayCell.className = `day${isComplete ? ' done' : ''}${schedule.reflection ? ' weekend' : ''}`;
+
+    if (toDateKey(new Date()) === dateKey) {
+      dayCell.classList.add('today');
+    }
+
+    const dayNumber = document.createElement('span');
+    dayNumber.className = 'day-num';
+    dayNumber.textContent = date.getDate();
+    dayCell.append(dayNumber);
+
+    if (schedule.reading) {
+      addReadingCheckbox(dayCell, date, dateKey, schedule.reading, isComplete);
+    } else {
+      const reflection = document.createElement('span');
+      reflection.className = 'day-reflection';
+      reflection.textContent = date.getMonth() === 11 && date.getDate() === 31
+        ? 'Year-end reflection'
+        : 'Reflect · catch up';
+      dayCell.append(reflection);
+    }
+
+    return dayCell;
+  }
+
+  function addReadingCheckbox(dayCell, date, dateKey, reading, isComplete) {
+    const label = document.createElement('span');
+    label.className = 'day-reading';
+    label.textContent = reading;
+
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.className = 'day-check';
+    checkbox.checked = isComplete;
+    checkbox.setAttribute(
+      'aria-label',
+      `Mark ${reading} on ${MONTHS[date.getMonth()]} ${date.getDate()} complete`
+    );
+    checkbox.addEventListener('change', () => setReadingComplete(dateKey, checkbox.checked));
+
+    dayCell.append(label, checkbox);
+  }
+
+  function setReadingComplete(dateKey, isComplete) {
+    if (isComplete && !state.done.includes(dateKey)) {
+      state.done.push(dateKey);
+    } else if (!isComplete) {
+      state.done = state.done.filter((savedDate) => savedDate !== dateKey);
+    }
+
+    saveState();
+    renderCalendar();
+  }
+
+  function updateProgress() {
+    const completedCount = state.done.filter((dateKey) =>
+      plan[dateKey] && !plan[dateKey].reflection
+    ).length;
+    const percentage = Math.round((completedCount / 260) * 100);
+
+    ui.heroCount.textContent = completedCount;
+    ui.statCount.textContent = completedCount;
+    ui.heroFill.style.width = `${percentage}%`;
+    ui.sideFill.style.width = `${percentage}%`;
+  }
+
+  function registerEventListeners() {
+    ui.previousMonth.addEventListener('click', () => changeMonth(-1));
+    ui.nextMonth.addEventListener('click', () => changeMonth(1));
+    document.getElementById('howBtn').addEventListener('click', openHelp);
+    document.getElementById('closeModal').addEventListener('click', closeHelp);
+    document.getElementById('doneHelp').addEventListener('click', closeHelp);
+
+    ui.helpModal.addEventListener('click', (event) => {
+      if (event.target === ui.helpModal) closeHelp();
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') closeHelp();
+    });
+
+    ui.memberName.addEventListener('input', () => {
+      state.name = ui.memberName.value.slice(0, 50);
+      saveState();
+    });
+    ui.syncButton.addEventListener('click', syncParticipant);
+  }
+
+  function changeMonth(amount) {
+    visibleMonth = Math.max(0, Math.min(11, visibleMonth + amount));
+    renderCalendar();
+  }
+
+  function openHelp() {
+    ui.helpModal.classList.add('open');
+  }
+
+  function closeHelp() {
+    ui.helpModal.classList.remove('open');
+  }
+
+  // Send the member name and count to the Apps Script endpoint, when configured.
+  async function syncParticipant() {
+    const name = ui.memberName.value.trim();
+    state.name = name;
+    saveState();
+
+    if (!name) {
+      ui.syncStatus.textContent = 'Please enter your name or nickname first.';
+      ui.memberName.focus();
+      return;
+    }
+
+    if (!TRACKER_URL) {
+      ui.syncStatus.textContent = 'Church tracker is not connected yet. Your local reading progress is saved.';
+      return;
+    }
+
+    const completed = state.done.filter((dateKey) =>
+      plan[dateKey] && !plan[dateKey].reflection
+    ).length;
+
+    ui.syncButton.disabled = true;
+    ui.syncButton.textContent = 'Saving…';
+    ui.syncStatus.textContent = 'Sending your chapter count…';
+
+    try {
+      await fetch(TRACKER_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ deviceId: state.deviceId, name, completed })
+      });
+      // no-cors hides the response status, so a resolved request is not proof of a saved row.
+      ui.syncStatus.textContent = 'Request submitted. Check the Participants sheet to confirm it was saved.';
+      showToast('Request submitted; check the sheet');
+    } catch {
+      ui.syncStatus.textContent = 'Could not connect. Check your connection and try again.';
+    } finally {
+      ui.syncButton.disabled = false;
+      ui.syncButton.textContent = 'Save participant update';
+    }
+  }
+
+  function showToast(message) {
+    ui.toast.textContent = message;
+    ui.toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => ui.toast.classList.remove('show'), 2300);
+  }
+
+  function getInitialMonth() {
+    const today = new Date();
+    return today.getFullYear() === 2027 ? today.getMonth() : 0;
+  }
+
+  function toDateKey(date) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+
+  function createDeviceId() {
+    try {
+      return `mbc-${crypto.randomUUID()}`;
+    } catch {
+      return `mbc-${Math.random().toString(36).slice(2)}${Date.now().toString(36)}`;
+    }
+  }
+})();
+</script>
+</body>
+</html>
