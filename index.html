@@ -47,10 +47,13 @@ button { cursor: pointer; }
 .eyebrow { color: #e6c987; font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
 .hero h1 { max-width: 650px; margin: 11px 0 10px; font: 500 clamp(30px, 5vw, 52px)/1.05 Georgia, "Times New Roman", serif; letter-spacing: -.035em; }
 .hero p { max-width: 570px; margin: 0; color: #d0ded8; line-height: 1.6; }
-.hero-bottom { display: flex; align-items: center; gap: 18px; max-width: 590px; margin-top: 25px; }
+.hero-bottom { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 9px 18px; max-width: 720px; margin-top: 25px; }
 .progress-track { flex: 1; overflow: hidden; height: 7px; border-radius: 10px; background: #ffffff2c; }
 .progress-fill { width: 0; height: 100%; border-radius: inherit; background: var(--gold); transition: width .25s; }
 .progress-copy { color: #e9eee9; font-size: 13px; white-space: nowrap; }
+.pace-status { grid-column: 1 / -1; color: #e6c987; font-size: 12px; font-weight: 700; }
+.pace-detail { grid-column: 1 / -1; margin: 0; color: #d0ded8; font-size: 11px; line-height: 1.45; }
+.pace-banner { display: none; }
 
 /* Calendar and individual reading day cards. */
 .layout { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(260px, .75fr); gap: 22px; align-items: start; }
@@ -110,6 +113,9 @@ button { cursor: pointer; }
 .modal code { font-size: 11px; overflow-wrap: anywhere; }
 .modal-close { float: right; border: 0; background: transparent; color: var(--muted); font-size: 22px; }
 .modal .outline-btn { margin-top: 5px; }
+.reflection-modal textarea { width: 100%; min-height: 130px; resize: vertical; padding: 12px; border: 1px solid var(--line); border-radius: 11px; outline: none; color: var(--ink); line-height: 1.5; }
+.reflection-modal textarea:focus { border-color: var(--pine2); box-shadow: 0 0 0 3px #24574d18; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 15px; }
 .toast { position: fixed; z-index: 8; bottom: 18px; left: 50%; padding: 11px 16px; transform: translate(-50%, 20px); border-radius: 12px; background: var(--pine); color: #fff; font-size: 12px; opacity: 0; pointer-events: none; box-shadow: var(--shadow); transition: .2s; }
 .toast.show { transform: translate(-50%, 0); opacity: 1; }
 footer { margin-top: 24px; color: var(--muted); font-size: 11px; text-align: center; }
@@ -149,7 +155,7 @@ footer { margin-top: 24px; color: var(--muted); font-size: 11px; text-align: cen
   .sidebar { grid-template-columns: 1fr; }
   .sidebar .side-card:first-child { grid-column: auto; }
   .side-card { padding: 18px; }
-  .hero-bottom { gap: 10px; }
+  .hero-bottom { gap: 9px 10px; }
 }
 @media (max-width: 350px) {
   .calendar { gap: 2px; }
@@ -186,6 +192,17 @@ footer { margin-top: 24px; color: var(--muted); font-size: 11px; text-align: cen
           <div class="progress-fill" id="heroFill"></div>
         </div>
         <div class="progress-copy"><strong id="heroCount">0</strong> / 260 chapters</div>
+        <strong class="pace-status" id="paceTitle" aria-live="polite">Your reading pace</strong>
+        <p class="pace-detail" id="paceMessage">Your pace will appear here.</p>
+      </div>
+    </section>
+
+    <!-- Reading pace is compared with the weekday calendar through today. -->
+    <section class="pace-banner" aria-live="polite">
+      <div class="pace-icon" aria-hidden="true">✓</div>
+      <div>
+        <h2>Your reading pace</h2>
+        <p>Your progress will appear here.</p>
       </div>
     </section>
 
@@ -257,11 +274,29 @@ footer { margin-top: 24px; color: var(--muted); font-size: 11px; text-align: cen
       <h2 id="helpTitle">A simple daily rhythm</h2>
       <ol>
         <li>Choose a weekday and read the chapter shown on the calendar.</li>
-        <li>Tap its checkbox to mark it complete. Your progress saves automatically on this device.</li>
+        <li>Tap a chapter checkbox to mark it complete. When you begin a new Bible book, add a short note about what you look forward to reading.</li>
+        <li>After all chapters in a book are checked, share a short reflection about what stood out and what you learned.</li>
+        <li>Your banner shows whether you are behind, on pace, or ahead of the weekday plan.</li>
         <li>Weekends and December 31 are set aside for reflection or catching up.</li>
         <li>To join the optional church tracker, enter your name and save an update. Your church administrator must configure the Apps Script URL in this page before sync can be enabled.</li>
       </ol>
       <button class="outline-btn" id="doneHelp" type="button">Got it</button>
+    </div>
+  </div>
+
+  <!-- Per-book look-forward and completion reflection prompts. -->
+  <div class="modal-backdrop" id="bookModal" role="dialog" aria-modal="true" aria-labelledby="bookPromptTitle">
+    <div class="modal reflection-modal">
+      <button class="modal-close" id="closeBookModal" type="button" aria-label="Close">×</button>
+      <div class="eyebrow" id="bookPromptEyebrow">Before you begin</div>
+      <h2 id="bookPromptTitle">What are you looking forward to?</h2>
+      <p id="bookPromptQuestion"></p>
+      <label class="form-label" id="bookPromptLabel" for="bookPromptAnswer">Your response</label>
+      <textarea id="bookPromptAnswer" maxlength="2000" placeholder="Write a few thoughts..."></textarea>
+      <div class="modal-actions">
+        <button class="outline-btn" id="cancelBookPrompt" type="button">Not now</button>
+        <button class="sync-btn" id="saveBookPrompt" type="button" style="width:auto;margin:0">Save reflection</button>
+      </div>
     </div>
   </div>
 
@@ -304,6 +339,15 @@ footer { margin-top: 24px; color: var(--muted); font-size: 11px; text-align: cen
     memberName: document.getElementById('memberName'),
     syncButton: document.getElementById('syncBtn'),
     syncStatus: document.getElementById('syncStatus'),
+    paceTitle: document.getElementById('paceTitle'),
+    paceMessage: document.getElementById('paceMessage'),
+    bookModal: document.getElementById('bookModal'),
+    bookPromptEyebrow: document.getElementById('bookPromptEyebrow'),
+    bookPromptTitle: document.getElementById('bookPromptTitle'),
+    bookPromptQuestion: document.getElementById('bookPromptQuestion'),
+    bookPromptLabel: document.getElementById('bookPromptLabel'),
+    bookPromptAnswer: document.getElementById('bookPromptAnswer'),
+    saveBookPrompt: document.getElementById('saveBookPrompt'),
     helpModal: document.getElementById('helpModal'),
     toast: document.getElementById('toast')
   };
@@ -313,6 +357,10 @@ footer { margin-top: 24px; color: var(--muted); font-size: 11px; text-align: cen
   const state = loadState();
   let visibleMonth = getInitialMonth();
   let toastTimer;
+  let autoSyncTimer;
+  let syncInProgress = false;
+  let syncRequested = false;
+  let activeBookPrompt = null;
 
   ui.memberName.value = state.name;
   renderCalendar();
@@ -325,7 +373,10 @@ footer { margin-top: 24px; color: var(--muted); font-size: 11px; text-align: cen
 
   function buildReadingPlan() {
     const chapters = BOOKS.flatMap(([book, count]) =>
-      Array.from({ length: count }, (_, index) => `${book} ${index + 1}`)
+      Array.from({ length: count }, (_, index) => ({
+        book,
+        reading: `${book} ${index + 1}`
+      }))
     );
     const readingPlan = {};
     let chapterIndex = 0;
@@ -335,7 +386,11 @@ footer { margin-top: 24px; color: var(--muted); font-size: 11px; text-align: cen
       const isWeekend = date.getDay() === 0 || date.getDay() === 6;
 
       if (!isWeekend && chapterIndex < chapters.length) {
-        readingPlan[key] = { reading: chapters[chapterIndex], reflection: false };
+        readingPlan[key] = {
+          reading: chapters[chapterIndex].reading,
+          book: chapters[chapterIndex].book,
+          reflection: false
+        };
         chapterIndex += 1;
       } else {
         readingPlan[key] = { reading: '', reflection: true };
@@ -346,7 +401,7 @@ footer { margin-top: 24px; color: var(--muted); font-size: 11px; text-align: cen
   }
 
   function loadState() {
-    const defaults = { done: [], deviceId: createDeviceId(), name: '' };
+    const defaults = { done: [], deviceId: createDeviceId(), name: '', books: {} };
 
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
@@ -355,7 +410,10 @@ footer { margin-top: 24px; color: var(--muted); font-size: 11px; text-align: cen
           ...defaults,
           ...saved,
           done: Array.isArray(saved.done) ? saved.done : [],
-          name: typeof saved.name === 'string' ? saved.name : ''
+          name: typeof saved.name === 'string' ? saved.name : '',
+          books: saved.books && typeof saved.books === 'object' && !Array.isArray(saved.books)
+            ? saved.books
+            : {}
         };
       }
     } catch {
@@ -447,20 +505,42 @@ footer { margin-top: 24px; color: var(--muted); font-size: 11px; text-align: cen
       'aria-label',
       `Mark ${reading} on ${MONTHS[date.getMonth()]} ${date.getDate()} complete`
     );
-    checkbox.addEventListener('change', () => setReadingComplete(dateKey, checkbox.checked));
+    checkbox.addEventListener('change', () => {
+      const book = plan[dateKey].book;
+      const bookState = state.books[book];
+      if (checkbox.checked && !(bookState && bookState.lookForward)) {
+        openBookPrompt('lookForward', book, dateKey);
+        return;
+      }
+      setReadingComplete(dateKey, checkbox.checked);
+    });
 
     dayCell.append(label, checkbox);
   }
 
   function setReadingComplete(dateKey, isComplete) {
+    const book = plan[dateKey].book;
+    const previousCount = getBookChapterCount(book);
     if (isComplete && !state.done.includes(dateKey)) {
       state.done.push(dateKey);
     } else if (!isComplete) {
       state.done = state.done.filter((savedDate) => savedDate !== dateKey);
     }
 
+    const currentBookState = state.books[book] || {};
+    state.books[book] = {
+      ...currentBookState,
+      startDate: currentBookState.startDate || currentDateKey(),
+      completedDate: isBookComplete(book) ? (currentBookState.completedDate || currentDateKey()) : ''
+    };
+
     saveState();
     renderCalendar();
+    scheduleProgressSync();
+
+    if (isComplete && previousCount < getBookTotal(book) && isBookComplete(book) && !state.books[book].reflection) {
+      openBookPrompt('reflection', book);
+    }
   }
 
   function updateProgress() {
@@ -473,6 +553,56 @@ footer { margin-top: 24px; color: var(--muted); font-size: 11px; text-align: cen
     ui.statCount.textContent = completedCount;
     ui.heroFill.style.width = `${percentage}%`;
     ui.sideFill.style.width = `${percentage}%`;
+    updateReadingPace(completedCount);
+  }
+
+  function getBookChapterCount(book) {
+    return Object.keys(plan).filter((dateKey) =>
+      plan[dateKey].book === book && state.done.includes(dateKey)
+    ).length;
+  }
+
+  function getBookTotal(book) {
+    const entry = BOOKS.find(([name]) => name === book);
+    return entry ? entry[1] : 0;
+  }
+
+  function isBookComplete(book) {
+    const total = getBookTotal(book);
+    return total > 0 && getBookChapterCount(book) === total;
+  }
+
+  function currentDateKey() {
+    return toDateKey(new Date());
+  }
+
+  function updateReadingPace(completedCount) {
+    const today = new Date();
+    const expectedCount = Object.entries(plan).filter(([dateKey, schedule]) => {
+      if (!schedule.reading) return false;
+      const [year, month, day] = dateKey.split('-').map(Number);
+      return new Date(year, month - 1, day) <= today;
+    }).length;
+    const difference = completedCount - expectedCount;
+
+    if (expectedCount === 0) {
+      ui.paceTitle.textContent = completedCount > 0
+        ? `${completedCount} chapter${completedCount === 1 ? '' : 's'} ahead`
+        : 'On track';
+      ui.paceMessage.textContent = completedCount > 0
+        ? `You have already read ${completedCount} chapter${completedCount === 1 ? '' : 's'}.`
+        : 'No weekday chapters are due yet.';
+    } else if (difference > 0) {
+      ui.paceTitle.textContent = `${difference} chapter${difference === 1 ? '' : 's'} ahead`;
+      ui.paceMessage.textContent = `You have completed ${completedCount} chapters; ${expectedCount} were scheduled by today. Keep your steady rhythm.`;
+    } else if (difference < 0) {
+      const behind = Math.abs(difference);
+      ui.paceTitle.textContent = `${behind} chapter${behind === 1 ? '' : 's'} to catch up`;
+      ui.paceMessage.textContent = `The weekday plan has ${expectedCount} chapters scheduled by today, and you have marked ${completedCount}. Weekends are open for catching up at your own pace.`;
+    } else {
+      ui.paceTitle.textContent = 'You are on pace';
+      ui.paceMessage.textContent = `You have completed the ${expectedCount} weekday chapter${expectedCount === 1 ? '' : 's'} scheduled by today.`;
+    }
   }
 
   function registerEventListeners() {
@@ -481,12 +611,22 @@ footer { margin-top: 24px; color: var(--muted); font-size: 11px; text-align: cen
     document.getElementById('howBtn').addEventListener('click', openHelp);
     document.getElementById('closeModal').addEventListener('click', closeHelp);
     document.getElementById('doneHelp').addEventListener('click', closeHelp);
+    document.getElementById('closeBookModal').addEventListener('click', cancelBookPrompt);
+    document.getElementById('cancelBookPrompt').addEventListener('click', cancelBookPrompt);
+    ui.saveBookPrompt.addEventListener('click', saveBookPrompt);
 
     ui.helpModal.addEventListener('click', (event) => {
       if (event.target === ui.helpModal) closeHelp();
     });
+    ui.bookModal.addEventListener('click', (event) => {
+      if (event.target === ui.bookModal) cancelBookPrompt();
+    });
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') closeHelp();
+      if (event.key === 'Escape' && ui.bookModal.classList.contains('open')) {
+        cancelBookPrompt();
+      } else if (event.key === 'Escape') {
+        closeHelp();
+      }
     });
 
     ui.memberName.addEventListener('input', () => {
@@ -509,6 +649,63 @@ footer { margin-top: 24px; color: var(--muted); font-size: 11px; text-align: cen
     ui.helpModal.classList.remove('open');
   }
 
+  function openBookPrompt(kind, book, dateKey = '') {
+    activeBookPrompt = { kind, book, dateKey };
+    const bookState = state.books[book] || {};
+    const isLookForward = kind === 'lookForward';
+    ui.bookPromptEyebrow.textContent = isLookForward ? 'Before you begin this book' : 'Book completed';
+    ui.bookPromptTitle.textContent = isLookForward
+      ? `Before you read ${book}`
+      : `You finished ${book}!`;
+    ui.bookPromptQuestion.textContent = isLookForward
+      ? `What are you looking forward to discovering, understanding, or noticing as you read ${book}?`
+      : `What stood out to you in ${book}? What did you learn about God, Jesus, or faith, and what would you like to put into practice?`;
+    ui.bookPromptLabel.textContent = isLookForward ? 'What are you looking forward to?' : 'Your reflection';
+    ui.bookPromptAnswer.value = isLookForward
+      ? (bookState.lookForward || '')
+      : (bookState.reflection || '');
+    ui.saveBookPrompt.textContent = isLookForward ? 'Save and start reading' : 'Save reflection';
+    ui.bookModal.classList.add('open');
+    ui.bookPromptAnswer.focus();
+  }
+
+  function cancelBookPrompt() {
+    activeBookPrompt = null;
+    ui.bookModal.classList.remove('open');
+    renderCalendar();
+  }
+
+  function saveBookPrompt() {
+    if (!activeBookPrompt) return;
+    const answer = ui.bookPromptAnswer.value.trim();
+    if (!answer) {
+      ui.bookPromptAnswer.focus();
+      showToast('Please add a few words before saving');
+      return;
+    }
+
+    const { kind, book, dateKey } = activeBookPrompt;
+    const existing = state.books[book] || {};
+    state.books[book] = {
+      ...existing,
+      startDate: existing.startDate || currentDateKey(),
+      lookForward: kind === 'lookForward' ? answer : (existing.lookForward || ''),
+      reflection: kind === 'reflection' ? answer : (existing.reflection || ''),
+      completedDate: kind === 'reflection' ? (existing.completedDate || currentDateKey()) : (existing.completedDate || '')
+    };
+    activeBookPrompt = null;
+    ui.bookModal.classList.remove('open');
+    saveState();
+    if (kind === 'lookForward') {
+      setReadingComplete(dateKey, true);
+      showToast(`${book} reading started`);
+    } else {
+      renderCalendar();
+      scheduleProgressSync();
+      showToast(`${book} reflection saved`);
+    }
+  }
+
   // Send the member name and count to the Apps Script endpoint, when configured.
   async function syncParticipant() {
     const name = ui.memberName.value.trim();
@@ -526,32 +723,92 @@ footer { margin-top: 24px; color: var(--muted); font-size: 11px; text-align: cen
       return;
     }
 
+    await sendParticipantUpdate('Saving participant update...', 'Sending your chapter count...');
+  }
+
+  // Debounce checkbox changes, then send the newest total to the tracker.
+  function scheduleProgressSync() {
+    clearTimeout(autoSyncTimer);
+    if (!state.name.trim()) return;
+
+    ui.syncStatus.textContent = 'Saved on this device. Updating the church tracker...';
+    autoSyncTimer = setTimeout(() => {
+      void sendParticipantUpdate('Syncing reading progress...', 'Updating your chapter count...');
+    }, 600);
+  }
+
+  async function sendParticipantUpdate(buttonLabel, statusMessage) {
+    if (syncInProgress) {
+      syncRequested = true;
+      return;
+    }
+
+    const name = state.name.trim();
+    if (!name) return;
+
     const completed = state.done.filter((dateKey) =>
       plan[dateKey] && !plan[dateKey].reflection
     ).length;
+    const orderedChapters = Object.entries(plan)
+      .filter(([, schedule]) => schedule.reading)
+      .sort(([first], [second]) => first.localeCompare(second));
+    const latestChapter = [...orderedChapters].reverse().find(([dateKey]) => state.done.includes(dateKey));
+    const currentSchedule = latestChapter ? latestChapter[1] : null;
+    const bookRecords = BOOKS.flatMap(([book]) => {
+      const chapterCount = getBookChapterCount(book);
+      const savedBook = state.books[book] || {};
+      if (chapterCount === 0 && !savedBook.startDate && !savedBook.lookForward && !savedBook.reflection) {
+        return [];
+      }
+      const firstDoneDate = orderedChapters.find(([dateKey, schedule]) =>
+        schedule.book === book && state.done.includes(dateKey)
+      )?.[0];
+      const total = getBookTotal(book);
+      return [{
+        book,
+        startDate: savedBook.startDate || firstDoneDate || currentDateKey(),
+        chaptersCompleted: chapterCount,
+        completedDate: chapterCount === total ? (savedBook.completedDate || currentDateKey()) : '',
+        lookForward: savedBook.lookForward || '',
+        reflection: savedBook.reflection || '',
+        progress: total ? chapterCount / total : 0
+      }];
+    });
 
+    syncInProgress = true;
     ui.syncButton.disabled = true;
-    ui.syncButton.textContent = 'Saving…';
-    ui.syncStatus.textContent = 'Sending your chapter count…';
+    ui.syncButton.textContent = buttonLabel;
+    ui.syncStatus.textContent = statusMessage;
 
     try {
       await fetch(TRACKER_URL, {
         method: 'POST',
         mode: 'no-cors',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ deviceId: state.deviceId, name, completed })
+        body: JSON.stringify({
+          deviceId: state.deviceId,
+          name,
+          completed,
+          currentBook: currentSchedule?.book || '',
+          currentReading: currentSchedule?.reading || '',
+          bookRecords
+        })
       });
       // no-cors hides the response status, so a resolved request is not proof of a saved row.
-      ui.syncStatus.textContent = 'Request submitted. Check the Participants sheet to confirm it was saved.';
-      showToast('Request submitted; check the sheet');
+      ui.syncStatus.textContent = 'Update submitted. Check the Participants sheet to confirm it was saved.';
+      showToast('Progress update submitted');
     } catch {
       ui.syncStatus.textContent = 'Could not connect. Check your connection and try again.';
     } finally {
+      syncInProgress = false;
       ui.syncButton.disabled = false;
       ui.syncButton.textContent = 'Save participant update';
+      if (syncRequested) {
+        syncRequested = false;
+        scheduleProgressSync();
+      }
     }
   }
-
   function showToast(message) {
     ui.toast.textContent = message;
     ui.toast.classList.add('show');
