@@ -215,6 +215,21 @@
     </div>
   </div>
 
+  <div class="modal-backdrop" id="participantNameModal" role="dialog" aria-modal="true" aria-labelledby="participantNameTitle" aria-describedby="participantNameMessage">
+    <form class="modal confirm-modal" id="participantNameForm">
+      <div class="eyebrow">Join the reading tracker</div>
+      <h2 id="participantNameTitle">What name should we use?</h2>
+      <p id="participantNameMessage">Add your name before starting or updating a customized reading plan. It will be saved on this device and used for your church tracker updates.</p>
+      <label for="participantNameInput" style="margin-top:16px">Name or nickname</label>
+      <input id="participantNameInput" maxlength="50" autocomplete="name" style="width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:inherit">
+      <p class="status" id="participantNameError" role="alert"></p>
+      <div class="modal-actions">
+        <button class="button" id="participantNameCancel" type="button">Not now</button>
+        <button class="button primary" type="submit">Save and continue</button>
+      </div>
+    </form>
+  </div>
+
   <script>
     'use strict';
 
@@ -245,7 +260,11 @@
       promptAnswer: document.getElementById('promptAnswer'), savePrompt: document.getElementById('savePrompt'),
       confirmModal: document.getElementById('confirmModal'), confirmEyebrow: document.getElementById('confirmEyebrow'),
       confirmTitle: document.getElementById('confirmTitle'), confirmMessage: document.getElementById('confirmMessage'),
-      confirmCancel: document.getElementById('confirmCancel'), confirmAccept: document.getElementById('confirmAccept')
+      confirmCancel: document.getElementById('confirmCancel'), confirmAccept: document.getElementById('confirmAccept'),
+      participantNameModal: document.getElementById('participantNameModal'),
+      participantNameForm: document.getElementById('participantNameForm'),
+      participantNameInput: document.getElementById('participantNameInput'),
+      participantNameError: document.getElementById('participantNameError')
     };
     const state = loadState();
     if (!state.otherPlan.month) state.otherPlan.month = `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}`;
@@ -253,6 +272,7 @@
     saveState();
     let pendingAction = null;
     let syncTimer;
+    const nameRequestResolvers = [];
 
     populateBooks();
     render();
@@ -270,6 +290,11 @@
     ui.confirmModal.addEventListener('click', (event) => {
       if (event.target === ui.confirmModal) resolveConfirmation(false);
     });
+    ui.participantNameForm.addEventListener('submit', saveParticipantName);
+    document.getElementById('participantNameCancel').addEventListener('click', () => resolveNameRequest(false));
+    ui.participantNameModal.addEventListener('click', (event) => {
+      if (event.target === ui.participantNameModal) resolveNameRequest(false);
+    });
     ui.promptModal.addEventListener('click', (event) => {
       if (event.target === ui.promptModal) closePrompt();
     });
@@ -278,10 +303,12 @@
     });
     document.addEventListener('keydown', (event) => {
       if (event.key !== 'Escape') return;
-      if (ui.confirmModal.classList.contains('open')) resolveConfirmation(false);
+      if (ui.participantNameModal.classList.contains('open')) resolveNameRequest(false);
+      else if (ui.confirmModal.classList.contains('open')) resolveConfirmation(false);
       else if (ui.bookProgressModal.classList.contains('open')) closeBookProgress();
       else closePrompt();
     });
+    if (!state.name.trim()) void ensureParticipantName();
 
     function loadState() {
       const base = {
@@ -594,7 +621,7 @@
           checkbox.className = 'calendar-check';
           checkbox.checked = isDone;
           checkbox.setAttribute('aria-label', `Mark ${entry.book} ${entry.chapter} on ${key} complete`);
-          checkbox.addEventListener('change', () => setScheduledDateComplete(key, checkbox.checked));
+          checkbox.addEventListener('change', () => { void setScheduledDateComplete(key, checkbox.checked); });
           cell.append(reading, checkbox);
         } else {
           const reflection = document.createElement('span');
@@ -747,6 +774,7 @@
     }
 
     async function addBookPlan() {
+      if (!await ensureParticipantName()) return;
       const book = ui.bookSelect.value;
       const cadence = ui.cadenceSelect.value;
       const otherActiveBooks = state.otherPlan.selectedBooks.filter((activeBook) =>
@@ -811,7 +839,8 @@
       delete state.otherPlan.cadences[book];
     }
 
-    function pauseOrRemovePlan(book) {
+    async function pauseOrRemovePlan(book) {
+      if (!await ensureParticipantName()) return;
       pausePlan(book);
       reflowActivePlansFromToday();
       saveState();
@@ -820,6 +849,7 @@
     }
 
     async function resumeBookPlan(book) {
+      if (!await ensureParticipantName()) return;
       const otherActiveBooks = state.otherPlan.selectedBooks.filter((activeBook) =>
         activeBook !== book && !state.otherPlan.pausedBooks.includes(activeBook)
       );
@@ -869,7 +899,11 @@
       }
     }
 
-    function setScheduledDateComplete(key, isComplete) {
+    async function setScheduledDateComplete(key, isComplete) {
+      if (!await ensureParticipantName()) {
+        render();
+        return;
+      }
       const entry = state.otherPlan.schedule[key];
       if (!entry) return;
       const action = () => {
@@ -943,7 +977,8 @@
       return 0;
     }
 
-    function completeChapter(book, chapter) {
+    async function completeChapter(book, chapter) {
+      if (!await ensureParticipantName()) return;
       const action = () => {
         const scheduledDate = Object.keys(state.otherPlan.schedule).find((key) => {
           const entry = state.otherPlan.schedule[key];
@@ -960,6 +995,7 @@
     }
 
     async function markBookComplete(book) {
+      if (!await ensureParticipantName()) return;
       const confirmed = await showConfirmation({
         eyebrow: 'Complete this book',
         title: `Mark ${book} complete?`,
@@ -989,6 +1025,40 @@
       const notes = state.books[book] || {};
       if (!notes.lookForward) openNotePrompt('lookForward', book, action);
       else action();
+    }
+
+    function ensureParticipantName() {
+      if (state.name.trim()) return Promise.resolve(true);
+      return new Promise((resolve) => {
+        nameRequestResolvers.push(resolve);
+        if (ui.participantNameModal.classList.contains('open')) return;
+        ui.participantNameInput.value = '';
+        ui.participantNameError.textContent = '';
+        ui.participantNameModal.classList.add('open');
+        ui.participantNameInput.focus();
+      });
+    }
+
+    function saveParticipantName(event) {
+      event.preventDefault();
+      const name = ui.participantNameInput.value.trim().slice(0, 50);
+      if (!name) {
+        ui.participantNameError.textContent = 'Enter a name or nickname to continue.';
+        ui.participantNameInput.focus();
+        return;
+      }
+      state.name = name;
+      ui.participantName.textContent = name;
+      saveState();
+      resolveNameRequest(true);
+      queueSync();
+    }
+
+    function resolveNameRequest(accepted) {
+      if (!nameRequestResolvers.length) return;
+      const resolvers = nameRequestResolvers.splice(0);
+      ui.participantNameModal.classList.remove('open');
+      resolvers.forEach((resolve) => resolve(accepted));
     }
 
     let confirmationResolver = null;

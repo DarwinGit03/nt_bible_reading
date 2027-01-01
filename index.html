@@ -130,6 +130,11 @@ button.overview-stat:hover, button.overview-stat:focus-visible { border-color: v
 .modal code { font-size: 11px; overflow-wrap: anywhere; }
 .modal-close { float: right; border: 0; background: transparent; color: var(--muted); font-size: 22px; }
 .modal .outline-btn { margin-top: 5px; }
+.name-modal { width: min(100%, 420px); }
+.name-modal label { display: block; margin: 15px 0 6px; color: var(--pine); font-size: 12px; font-weight: 700; }
+.name-modal input { width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; color: var(--ink); font: inherit; }
+.name-modal input:focus { outline: 2px solid #24574d55; border-color: var(--pine2); }
+.name-error { min-height: 16px; margin: 7px 0 0 !important; color: #9b3c32 !important; }
 .reflection-modal textarea { width: 100%; min-height: 130px; resize: vertical; padding: 12px; border: 1px solid var(--line); border-radius: 11px; outline: none; color: var(--ink); line-height: 1.5; }
 .reflection-modal textarea:focus { border-color: var(--pine2); box-shadow: 0 0 0 3px #24574d18; }
 .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 15px; }
@@ -326,6 +331,21 @@ footer { margin-top: 24px; color: var(--muted); font-size: 11px; text-align: cen
     </div>
   </div>
 
+  <div class="modal-backdrop" id="participantNameModal" role="dialog" aria-modal="true" aria-labelledby="participantNameTitle" aria-describedby="participantNameMessage">
+    <form class="modal name-modal" id="participantNameForm">
+      <div class="eyebrow">Join the reading tracker</div>
+      <h2 id="participantNameTitle">What name should we use?</h2>
+      <p id="participantNameMessage">Add your name before starting or updating a reading plan. It will be saved on this device and used for your church tracker updates.</p>
+      <label for="participantNameInput">Name or nickname</label>
+      <input id="participantNameInput" maxlength="50" autocomplete="name" required>
+      <p class="name-error" id="participantNameError" role="alert"></p>
+      <div class="modal-actions">
+        <button class="outline-btn" id="participantNameCancel" type="button">Not now</button>
+        <button class="sync-btn" type="submit" style="width:auto;margin:0">Save and continue</button>
+      </div>
+    </form>
+  </div>
+
   <!-- Per-book look-forward and completion reflection prompts. -->
   <div class="modal-backdrop" id="bookModal" role="dialog" aria-modal="true" aria-labelledby="bookPromptTitle">
     <div class="modal reflection-modal">
@@ -433,6 +453,10 @@ footer { margin-top: 24px; color: var(--muted); font-size: 11px; text-align: cen
     lookForwardEdit: document.getElementById('lookForwardEdit'),
     reflectionEdit: document.getElementById('reflectionEdit'),
     helpModal: document.getElementById('helpModal'),
+    participantNameModal: document.getElementById('participantNameModal'),
+    participantNameForm: document.getElementById('participantNameForm'),
+    participantNameInput: document.getElementById('participantNameInput'),
+    participantNameError: document.getElementById('participantNameError'),
     toast: document.getElementById('toast')
   };
 
@@ -445,6 +469,7 @@ footer { margin-top: 24px; color: var(--muted); font-size: 11px; text-align: cen
   let syncInProgress = false;
   let syncRequested = false;
   let activeBookPrompt = null;
+  const nameRequestResolvers = [];
 
   ui.memberName.value = state.name;
   populateBookNotesSelect();
@@ -452,10 +477,7 @@ footer { margin-top: 24px; color: var(--muted); font-size: 11px; text-align: cen
   registerEventListeners();
   void refreshProgressFromTracker();
 
-  // First-time visitors see the instructions until they save a name.
-  if (!state.name.trim()) {
-    openHelp();
-  }
+  if (!state.name.trim()) void ensureParticipantName();
 
   function buildReadingPlan() {
     const chapters = BOOKS.flatMap(([book, count]) =>
@@ -608,16 +630,28 @@ footer { margin-top: 24px; color: var(--muted); font-size: 11px; text-align: cen
       `Mark ${reading} on ${MONTHS[date.getMonth()]} ${date.getDate()} complete`
     );
     checkbox.addEventListener('change', () => {
-      const book = plan[dateKey].book;
-      const bookState = state.books[book];
-      if (checkbox.checked && !(bookState && bookState.lookForward)) {
-        openBookPrompt('lookForward', book, dateKey);
+      if (!state.name.trim()) {
+        const checked = checkbox.checked;
+        void ensureParticipantName().then((hasName) => {
+          if (!hasName) renderCalendar();
+          else handleReadingCheckbox(dateKey, checked);
+        });
         return;
       }
-      setReadingComplete(dateKey, checkbox.checked);
+      handleReadingCheckbox(dateKey, checkbox.checked);
     });
 
     dayCell.append(label, checkbox);
+  }
+
+  function handleReadingCheckbox(dateKey, isComplete) {
+    const book = plan[dateKey].book;
+    const bookState = state.books[book];
+    if (isComplete && !(bookState && bookState.lookForward)) {
+      openBookPrompt('lookForward', book, dateKey);
+      return;
+    }
+    setReadingComplete(dateKey, isComplete);
   }
 
   function setReadingComplete(dateKey, isComplete) {
@@ -800,6 +834,11 @@ footer { margin-top: 24px; color: var(--muted); font-size: 11px; text-align: cen
     ui.helpModal.addEventListener('click', (event) => {
       if (event.target === ui.helpModal) closeHelp();
     });
+    ui.participantNameForm.addEventListener('submit', saveParticipantName);
+    document.getElementById('participantNameCancel').addEventListener('click', () => resolveNameRequest(false));
+    ui.participantNameModal.addEventListener('click', (event) => {
+      if (event.target === ui.participantNameModal) resolveNameRequest(false);
+    });
     ui.bookModal.addEventListener('click', (event) => {
       if (event.target === ui.bookModal) cancelBookPrompt();
     });
@@ -810,7 +849,9 @@ footer { margin-top: 24px; color: var(--muted); font-size: 11px; text-align: cen
       if (event.target === ui.bookProgressModal) closeBookProgress();
     });
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && ui.bookModal.classList.contains('open')) {
+      if (event.key === 'Escape' && ui.participantNameModal.classList.contains('open')) {
+        resolveNameRequest(false);
+      } else if (event.key === 'Escape' && ui.bookModal.classList.contains('open')) {
         cancelBookPrompt();
       } else if (event.key === 'Escape' && ui.bookNotesModal.classList.contains('open')) {
         closeBookNotes();
@@ -891,6 +932,40 @@ footer { margin-top: 24px; color: var(--muted); font-size: 11px; text-align: cen
     ui.helpModal.classList.remove('open');
   }
 
+  function ensureParticipantName() {
+    if (state.name.trim()) return Promise.resolve(true);
+    return new Promise((resolve) => {
+      nameRequestResolvers.push(resolve);
+      if (ui.participantNameModal.classList.contains('open')) return;
+      ui.participantNameInput.value = '';
+      ui.participantNameError.textContent = '';
+      ui.participantNameModal.classList.add('open');
+      ui.participantNameInput.focus();
+    });
+  }
+
+  function saveParticipantName(event) {
+    event.preventDefault();
+    const name = ui.participantNameInput.value.trim().slice(0, 50);
+    if (!name) {
+      ui.participantNameError.textContent = 'Enter a name or nickname to continue.';
+      ui.participantNameInput.focus();
+      return;
+    }
+    state.name = name;
+    ui.memberName.value = name;
+    ui.topParticipantName.textContent = name;
+    saveState();
+    resolveNameRequest(true);
+    scheduleProgressSync();
+  }
+
+  function resolveNameRequest(accepted) {
+    const resolvers = nameRequestResolvers.splice(0);
+    ui.participantNameModal.classList.remove('open');
+    resolvers.forEach((resolve) => resolve(accepted));
+  }
+
   function openBookPrompt(kind, book, dateKey = '') {
     activeBookPrompt = { kind, book, dateKey };
     const bookState = state.books[book] || {};
@@ -950,15 +1025,13 @@ footer { margin-top: 24px; color: var(--muted); font-size: 11px; text-align: cen
 
   // Send the member name and count to the Apps Script endpoint, when configured.
   async function syncParticipant() {
-    const name = ui.memberName.value.trim();
+    let name = ui.memberName.value.trim();
+    if (!name) {
+      if (!await ensureParticipantName()) return;
+      name = state.name.trim();
+    }
     state.name = name;
     saveState();
-
-    if (!name) {
-      ui.syncStatus.textContent = 'Please enter your name or nickname first.';
-      ui.memberName.focus();
-      return;
-    }
 
     if (!TRACKER_URL) {
       ui.syncStatus.textContent = 'Church tracker is not connected yet. Your local reading progress is saved.';
