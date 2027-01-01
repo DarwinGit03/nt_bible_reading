@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173c37">
+  <title>Reading Plan Admin · MBC</title>
+  <style>
+    :root { color-scheme: light; --pine: #173c37; --pine-soft: #e8f0eb; --gold: #d1a95f; --paper: #fffefa; --cream: #f5f2e9; --ink: #25312f; --muted: #74817c; --line: #e4e1d8; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--ink); background: var(--cream); }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .shell { width: min(1180px, calc(100% - 36px)); margin: 0 auto; padding: 28px 0 44px; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 24px; }
+    .brand { color: var(--pine); font-weight: 750; }
+    .brand small { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; font-weight: 500; }
+    h1 { margin: 0; color: var(--pine); font: 500 clamp(30px, 4vw, 42px)/1.1 Georgia, serif; }
+    .header-actions { display: flex; gap: 8px; }
+    .button { padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--pine); font-weight: 650; }
+    .button.primary { border-color: var(--pine); background: var(--pine); color: #fff; }
+    .button:disabled { opacity: .55; cursor: wait; }
+    .intro { margin: 6px 0 22px; color: var(--muted); font-size: 13px; }
+    .login, .panel { border: 1px solid var(--line); border-radius: 18px; background: var(--paper); box-shadow: 0 12px 36px #183b320d; }
+    .login { max-width: 460px; margin: 48px auto; padding: 26px; }
+    .login h2 { margin: 0 0 8px; color: var(--pine); font: 500 26px Georgia, serif; }
+    .login p { color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .login label { display: block; margin: 18px 0 6px; font-size: 12px; font-weight: 700; }
+    .login input, .search { width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); outline: none; }
+    .login input:focus, .search:focus { border-color: var(--pine); box-shadow: 0 0 0 3px #24574d18; }
+    .login .button { width: 100%; margin-top: 10px; }
+    .message { min-height: 18px; margin: 9px 0 0; color: #9b4135; font-size: 12px; }
+    .hidden { display: none !important; }
+    .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .stat { padding: 16px 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
+    .stat span { display: block; color: var(--muted); font-size: 11px; }
+    .stat strong { display: block; margin-top: 3px; color: var(--pine); font: 500 27px Georgia, serif; }
+    .panel { overflow: hidden; }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 16px; border-bottom: 1px solid var(--line); }
+    .toolbar h2 { margin: 0; color: var(--pine); font: 500 22px Georgia, serif; }
+    .toolbar .search { max-width: 340px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; white-space: nowrap; }
+    th, td { padding: 12px 14px; border-bottom: 1px solid #eeece5; text-align: left; font-size: 12px; }
+    th { color: var(--muted); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; }
+    td strong { color: var(--pine); }
+    .person-sub { margin-top: 3px; color: var(--muted); font-size: 10px; }
+    .progress { width: 100px; height: 6px; margin-top: 5px; overflow: hidden; border-radius: 5px; background: #eeece5; }
+    .progress i { display: block; height: 100%; background: var(--gold); }
+    .view-notes { padding: 6px 9px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--pine); font-size: 11px; font-weight: 650; }
+    .row-actions { display: flex; align-items: center; gap: 7px; }
+    .delete-participant { padding: 6px 9px; border: 1px solid #e4c8c2; border-radius: 8px; background: #fff; color: #9b4135; font-size: 11px; font-weight: 650; }
+    .delete-participant:disabled { opacity: .55; cursor: wait; }
+    .book-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .delete-book { flex: 0 0 auto; padding: 6px 9px; border: 1px solid #e4c8c2; border-radius: 8px; background: #fff; color: #9b4135; font-size: 11px; font-weight: 650; }
+    .modal-backdrop { position: fixed; z-index: 10; inset: 0; display: none; place-items: center; padding: 18px; background: #10211dcc; }
+    .modal-backdrop.open { display: grid; }
+    .modal { width: min(100%, 460px); padding: 24px; border: 1px solid var(--line); border-radius: 18px; background: var(--paper); box-shadow: 0 24px 80px #0004; }
+    .modal h2 { margin: 5px 0 9px; color: var(--pine); font: 500 25px Georgia, serif; }
+    .modal p { margin: 0; color: #53615c; font-size: 13px; line-height: 1.6; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+    .button.danger { border-color: #9b4135; background: #9b4135; color: #fff; }
+    .empty { padding: 28px 16px; color: var(--muted); text-align: center; }
+    .detail { display: none; padding: 0 14px 16px; background: #fbfaf6; white-space: normal; }
+    .detail.open { display: table-cell; }
+    .book-card { margin-top: 12px; padding: 13px; border: 1px solid var(--line); border-radius: 11px; background: var(--paper); }
+    .book-card h3 { margin: 0 0 7px; color: var(--pine); font-size: 13px; }
+    .book-meta { color: var(--muted); font-size: 11px; }
+    .book-card p { margin: 8px 0 0; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+    .book-card b { color: var(--pine); }
+    .updated { padding: 11px 15px; color: var(--muted); font-size: 10px; }
+    .session-clock { align-self: center; color: var(--muted); font-size: 10px; white-space: nowrap; }
+    .pace-badge { display: inline-flex; align-items: center; padding: 5px 8px; border-radius: 999px; font-size: 10px; font-weight: 750; }
+    .pace-ahead { background: #e8f0eb; color: #24574d; }
+    .pace-on { background: #eef0f7; color: #354479; }
+    .pace-behind { background: #fff0e6; color: #9a4c25; }
+    .pace-not-started { background: #f0eee8; color: #6e716d; }
+    @media (max-width: 650px) {
+      .shell { width: min(100% - 20px, 1180px); padding-top: 18px; }
+      header { align-items: flex-start; }
+      .header-actions { flex-direction: column; }
+      .stats { grid-template-columns: 1fr; gap: 8px; }
+      .stat { padding: 12px 14px; }
+      .stat strong { font-size: 23px; }
+      .toolbar { align-items: stretch; flex-direction: column; }
+      .toolbar .search { max-width: none; }
+      th, td { padding: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div class="brand">Maranatha Baptist Church<small>2027 New Testament Reading Plan · Admin</small></div>
+      <div class="header-actions">
+        <span class="session-clock hidden" id="sessionClock" aria-live="polite"></span>
+        <button class="button hidden" id="refreshButton" type="button">Refresh</button>
+        <button class="button hidden" id="signOutButton" type="button">Sign out</button>
+      </div>
+    </header>
+
+    <section id="loginPanel" class="login">
+      <h2>Admin sign in</h2>
+      <p>Enter the admin access key configured in the Apps Script project to view participant progress.</p>
+      <form id="loginForm">
+        <label for="accessKey">Admin access key</label>
+        <input id="accessKey" type="password" autocomplete="current-password" required>
+        <button class="button primary" id="connectButton" type="submit">Open dashboard</button>
+        <p class="message" id="loginMessage" role="status"></p>
+      </form>
+    </section>
+
+    <section id="dashboard" class="hidden">
+      <h1>Reading progress</h1>
+      <p class="intro">Participant totals and current reading location. Select a participant’s book notes to view their saved look-forward answers and reflections.</p>
+      <div class="stats">
+        <div class="stat"><span>Participants</span><strong id="participantTotal">0</strong></div>
+        <div class="stat"><span>Chapters read</span><strong id="chapterTotal">0</strong></div>
+        <div class="stat"><span>Average progress</span><strong id="averageProgress">0%</strong></div>
+      </div>
+      <section class="panel">
+        <div class="toolbar">
+          <h2>Participants</h2>
+          <input class="search" id="searchInput" type="search" placeholder="Search name, book, or chapter" aria-label="Search participants">
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Participant</th><th>Progress</th><th>Status</th><th>Reading plan</th><th>Current reading</th><th>Last updated</th><th>Actions</th></tr></thead>
+            <tbody id="participantRows"></tbody>
+          </table>
+          <div class="empty hidden" id="emptyMessage">No participants found.</div>
+        </div>
+        <div class="updated" id="updatedAt"></div>
+      </section>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="adminDialog" role="dialog" aria-modal="true" aria-labelledby="adminDialogTitle" aria-describedby="adminDialogMessage">
+    <section class="modal">
+      <div class="person-sub" id="adminDialogEyebrow">Please confirm</div>
+      <h2 id="adminDialogTitle">Confirm action</h2>
+      <p id="adminDialogMessage"></p>
+      <div class="modal-actions">
+        <button class="button" id="adminDialogCancel" type="button">Cancel</button>
+        <button class="button primary" id="adminDialogAccept" type="button">Continue</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    'use strict';
+
+    // Keep this URL aligned with TRACKER_URL in the main reading page.
+    const TRACKER_URL = 'https://script.google.com/macros/s/AKfycbz-M96NjfmWQJiruEAcn9PedehdOFffLBH8wrUhSA48xHBTdn7HIOyuJHeXkIKiCbxK/exec';
+    const SESSION_STORAGE = 'mbc-reading-admin-session';
+    const SESSION_LENGTH_MS = 30 * 60 * 1000;
+    const savedSession = readSavedSession();
+    const ui = {
+      loginPanel: document.getElementById('loginPanel'),
+      loginForm: document.getElementById('loginForm'),
+      accessKey: document.getElementById('accessKey'),
+      loginMessage: document.getElementById('loginMessage'),
+      connectButton: document.getElementById('connectButton'),
+      dashboard: document.getElementById('dashboard'),
+      refreshButton: document.getElementById('refreshButton'),
+      signOutButton: document.getElementById('signOutButton'),
+      sessionClock: document.getElementById('sessionClock'),
+      searchInput: document.getElementById('searchInput'),
+      rows: document.getElementById('participantRows'),
+      emptyMessage: document.getElementById('emptyMessage'),
+      participantTotal: document.getElementById('participantTotal'),
+      chapterTotal: document.getElementById('chapterTotal'),
+      averageProgress: document.getElementById('averageProgress'),
+      updatedAt: document.getElementById('updatedAt'),
+      dialog: document.getElementById('adminDialog'),
+      dialogEyebrow: document.getElementById('adminDialogEyebrow'),
+      dialogTitle: document.getElementById('adminDialogTitle'),
+      dialogMessage: document.getElementById('adminDialogMessage'),
+      dialogCancel: document.getElementById('adminDialogCancel'),
+      dialogAccept: document.getElementById('adminDialogAccept')
+    };
+    let accessKey = savedSession ? savedSession.key : '';
+    let sessionExpiresAt = savedSession ? savedSession.expiresAt : 0;
+    let sessionTimer;
+    let participants = [];
+    let bookRecords = [];
+
+    ui.loginForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      accessKey = ui.accessKey.value.trim();
+      await loadDashboard();
+    });
+    ui.refreshButton.addEventListener('click', () => void loadDashboard());
+    ui.signOutButton.addEventListener('click', () => {
+      endSession('You have signed out.');
+    });
+    ui.searchInput.addEventListener('input', renderParticipants);
+    ui.dialogCancel.addEventListener('click', () => resolveAdminDialog(false));
+    ui.dialogAccept.addEventListener('click', () => resolveAdminDialog(true));
+    ui.dialog.addEventListener('click', (event) => {
+      if (event.target === ui.dialog) resolveAdminDialog(false);
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && ui.dialog.classList.contains('open')) resolveAdminDialog(false);
+    });
+    if (accessKey) {
+      ui.loginPanel.classList.add('hidden');
+      ui.dashboard.classList.remove('hidden');
+      ui.updatedAt.textContent = 'Restoring your admin session…';
+      ui.refreshButton.classList.remove('hidden');
+      ui.signOutButton.classList.remove('hidden');
+      armSessionExpiry();
+      void loadDashboard();
+    }
+
+    function readSavedSession() {
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(SESSION_STORAGE) || 'null');
+        if (!saved || !saved.key || Number(saved.expiresAt) <= Date.now()) {
+          sessionStorage.removeItem(SESSION_STORAGE);
+          return null;
+        }
+        return { key: saved.key, expiresAt: Number(saved.expiresAt) };
+      } catch {
+        sessionStorage.removeItem(SESSION_STORAGE);
+        return null;
+      }
+    }
+
+    function saveSession() {
+      sessionExpiresAt = Date.now() + SESSION_LENGTH_MS;
+      sessionStorage.setItem(SESSION_STORAGE, JSON.stringify({ key: accessKey, expiresAt: sessionExpiresAt }));
+      armSessionExpiry();
+    }
+
+    function armSessionExpiry() {
+      clearInterval(sessionTimer);
+      ui.sessionClock.classList.remove('hidden');
+      updateSessionClock();
+      sessionTimer = setInterval(updateSessionClock, 1000);
+    }
+
+    function updateSessionClock() {
+      const remaining = sessionExpiresAt - Date.now();
+      if (remaining <= 0) {
+        endSession('Your 30-minute admin session expired. Sign in again to continue.');
+        return;
+      }
+      const seconds = Math.ceil(remaining / 1000);
+      const minutesText = String(Math.floor(seconds / 60)).padStart(2, '0');
+      const secondsText = String(seconds % 60).padStart(2, '0');
+      ui.sessionClock.textContent = `Session ${minutesText}:${secondsText}`;
+    }
+
+    function endSession(message) {
+      clearInterval(sessionTimer);
+      sessionStorage.removeItem(SESSION_STORAGE);
+      accessKey = '';
+      sessionExpiresAt = 0;
+      participants = [];
+      bookRecords = [];
+      ui.loginPanel.classList.remove('hidden');
+      ui.dashboard.classList.add('hidden');
+      ui.refreshButton.classList.add('hidden');
+      ui.signOutButton.classList.add('hidden');
+      ui.sessionClock.classList.add('hidden');
+      ui.accessKey.value = '';
+      ui.loginMessage.textContent = message || '';
+    }
+
+    function loadDashboard() {
+      ui.connectButton.disabled = true;
+      ui.refreshButton.disabled = true;
+      ui.loginMessage.textContent = 'Loading participant records…';
+      return new Promise((resolve) => {
+        const callbackName = `mbcAdminCallback${Date.now()}${Math.floor(Math.random() * 10000)}`;
+        const script = document.createElement('script');
+        let finished = false;
+        const timeout = setTimeout(() => finish({ status: 'error', message: 'The Apps Script request timed out. Check that the deployment is active and includes the current Code.gs.' }), 15000);
+
+        function finish(data) {
+          if (finished) return;
+          finished = true;
+          clearTimeout(timeout);
+          delete window[callbackName];
+          script.remove();
+          ui.connectButton.disabled = false;
+          ui.refreshButton.disabled = false;
+          if (data && data.status === 'ok') {
+            participants = Array.isArray(data.participants) ? data.participants : [];
+            bookRecords = Array.isArray(data.bookRecords) ? data.bookRecords : [];
+            saveSession();
+            ui.loginPanel.classList.add('hidden');
+            ui.dashboard.classList.remove('hidden');
+            ui.refreshButton.classList.remove('hidden');
+            ui.signOutButton.classList.remove('hidden');
+            ui.loginMessage.textContent = '';
+            ui.updatedAt.textContent = `Last refreshed: ${new Date(data.updatedAt).toLocaleString()}`;
+            renderParticipants();
+          } else {
+            endSession((data && data.message) || 'Could not load participant records.');
+          }
+          resolve();
+        }
+
+        window[callbackName] = finish;
+        script.onerror = () => finish({ status: 'error', message: 'The Apps Script deployment did not return admin data. Deploy the current Code.gs as a new version, and confirm the web app access is set to Anyone.' });
+        script.src = `${TRACKER_URL}?action=admin-list&key=${encodeURIComponent(accessKey)}&callback=${callbackName}&_=${Date.now()}`;
+        document.head.append(script);
+      });
+    }
+
+    function renderParticipants() {
+      const query = ui.searchInput.value.trim().toLocaleLowerCase();
+      const filtered = participants.filter((person) => {
+        const deviceId = value(person, 'Device ID');
+        const personBooks = bookRecords.filter((record) => value(record, 'Device ID') === deviceId);
+        const haystack = [
+          value(person, 'Name / Nickname'), value(person, 'Current Book'),
+          value(person, 'Current Reading'), ...personBooks.map((record) => value(record, 'Book'))
+        ].join(' ').toLocaleLowerCase();
+        return haystack.includes(query);
+      });
+
+      const totalChapters = participants.reduce((sum, person) => sum + numberValue(value(person, 'Completed')), 0);
+      const expectedChapters = scheduledChaptersThroughToday();
+      const averageProgress = participants.length
+        ? participants.reduce((sum, person) => sum + percentageValue(value(person, 'Progress %')), 0) / participants.length
+        : 0;
+      ui.participantTotal.textContent = participants.length.toLocaleString();
+      ui.chapterTotal.textContent = totalChapters.toLocaleString();
+      ui.averageProgress.textContent = `${averageProgress.toFixed(1)}%`;
+      ui.rows.replaceChildren();
+      ui.emptyMessage.classList.toggle('hidden', filtered.length > 0);
+
+      filtered.forEach((person, index) => {
+        const deviceId = value(person, 'Device ID');
+        const name = value(person, 'Name / Nickname') || 'Unnamed participant';
+        const completed = numberValue(value(person, 'Completed'));
+        const progress = percentageValue(value(person, 'Progress %'));
+        const records = bookRecords.filter((record) => value(record, 'Device ID') === deviceId);
+        const rowId = `participant-detail-${index}`;
+        const row = document.createElement('tr');
+        row.innerHTML = `<td><strong></strong><div class="person-sub"></div></td><td><strong></strong><div class="progress"><i></i></div></td><td></td><td></td><td></td><td></td><td><div class="row-actions"><button class="view-notes" type="button" aria-expanded="false">View notes (${records.length})</button><button class="delete-participant" type="button">Delete</button></div></td>`;
+        row.querySelector('td strong').textContent = name;
+        row.querySelector('.person-sub').textContent = `${completed} of 260 chapters`;
+        const progressCell = row.querySelectorAll('td')[1];
+        progressCell.querySelector('strong').textContent = `${progress.toFixed(1)}%`;
+        progressCell.querySelector('.progress i').style.width = `${Math.max(0, Math.min(100, progress))}%`;
+        const statusCell = row.querySelectorAll('td')[2];
+        const participantStatus = getParticipantStatus(person, records, completed, expectedChapters);
+        const statusBadge = document.createElement('span');
+        statusBadge.className = `pace-badge ${participantStatus.className}`;
+        statusBadge.textContent = participantStatus.label;
+        statusCell.append(statusBadge);
+        row.querySelectorAll('td')[3].textContent = value(person, 'Reading Plan Type') || 'Not recorded yet';
+        row.querySelectorAll('td')[4].textContent = [value(person, 'Current Book'), value(person, 'Current Reading')].filter(Boolean).join(' · ') || 'Not started';
+        row.querySelectorAll('td')[5].textContent = value(person, 'Last Updated') || '—';
+        const notesButton = row.querySelector('.view-notes');
+        notesButton.disabled = records.length === 0;
+        notesButton.addEventListener('click', () => {
+          const details = document.getElementById(rowId);
+          const isOpen = details.classList.toggle('open');
+          notesButton.setAttribute('aria-expanded', String(isOpen));
+          notesButton.textContent = `${isOpen ? 'Hide' : 'View'} notes (${records.length})`;
+        });
+        row.querySelector('.delete-participant').addEventListener('click', (event) => {
+          deleteParticipant(deviceId, name, event.currentTarget);
+        });
+        ui.rows.append(row);
+
+        const detailRow = document.createElement('tr');
+        const detailCell = document.createElement('td');
+        detailCell.id = rowId;
+        detailCell.className = 'detail';
+        detailCell.colSpan = 7;
+        if (!records.length) {
+          detailCell.textContent = 'No book notes have been submitted yet.';
+        } else {
+          records.forEach((record) => detailCell.append(createBookCard(record, deviceId)));
+        }
+        detailRow.append(detailCell);
+        ui.rows.append(detailRow);
+      });
+    }
+
+    function createBookCard(record, deviceId) {
+      const card = document.createElement('article');
+      card.className = 'book-card';
+      const head = document.createElement('div');
+      head.className = 'book-card-head';
+      const heading = document.createElement('h3');
+      heading.textContent = value(record, 'Book') || 'Book';
+      const deleteButton = document.createElement('button');
+      deleteButton.className = 'delete-book';
+      deleteButton.type = 'button';
+      deleteButton.textContent = 'Delete record';
+      deleteButton.addEventListener('click', () => deleteBookRecord(deviceId, value(record, 'Book'), deleteButton));
+      head.append(heading, deleteButton);
+      const meta = document.createElement('div');
+      meta.className = 'book-meta';
+      meta.textContent = `${value(record, 'Chapters Completed') || '0'} chapters · ${percentageValue(value(record, 'Progress %')).toFixed(1)}% · Updated ${value(record, 'Last Updated') || '—'}`;
+      card.append(head, meta);
+      appendNote(card, 'Look Forward', value(record, 'Look Forward'));
+      appendNote(card, 'Reflection', value(record, 'Reflection'));
+      return card;
+    }
+
+    async function deleteBookRecord(deviceId, book, button) {
+      if (!book) return;
+      const confirmed = await showAdminDialog({
+        eyebrow: 'Delete book record',
+        title: `Delete ${book}?`,
+        message: `This removes the saved progress and reflection from the Google Sheet. If the participant's browser still has this progress, a later sync can add it again.`,
+        acceptText: 'Delete record',
+        danger: true
+      });
+      if (!confirmed) return;
+      button.disabled = true;
+      button.textContent = 'Deleting…';
+      const callbackName = `mbcDeleteCallback${Date.now()}${Math.floor(Math.random() * 10000)}`;
+      const script = document.createElement('script');
+      let finished = false;
+      const timeout = setTimeout(() => finish({ status: 'error', message: 'The delete request timed out.' }), 15000);
+      function finish(result) {
+        if (finished) return;
+        finished = true;
+        clearTimeout(timeout);
+        delete window[callbackName];
+        script.remove();
+        if (result && result.status === 'ok' && result.deleted) {
+          bookRecords = bookRecords.filter((record) => !(value(record, 'Device ID') === deviceId && value(record, 'Book') === book));
+          renderParticipants();
+          ui.updatedAt.textContent = `Deleted ${book} record. Last refreshed: ${new Date().toLocaleString()}`;
+        } else {
+          button.disabled = false;
+          button.textContent = 'Delete record';
+          void showAdminDialog({
+            eyebrow: 'Delete failed',
+            title: 'Record not deleted',
+            message: (result && result.message) || 'That book record was not found. Refresh the dashboard and try again.',
+            acceptText: 'Got it',
+            cancelText: ''
+          });
+        }
+      }
+      window[callbackName] = finish;
+      script.onerror = () => finish({ status: 'error', message: 'Could not reach Apps Script. Deploy the current Code.gs version and try again.' });
+      const query = new URLSearchParams({
+        action: 'admin-delete-book', key: accessKey, deviceId, book,
+        callback: callbackName, _: String(Date.now())
+      });
+      script.src = `${TRACKER_URL}?${query.toString()}`;
+      document.head.append(script);
+    }
+
+    async function deleteParticipant(deviceId, name, button) {
+      const confirmed = await showAdminDialog({
+        eyebrow: 'Delete participant',
+        title: `Remove ${name}?`,
+        message: `This deletes this participant's row from Participants and all of their book progress and reflections. If their browser still has saved progress, a later sync can create the participant again.`,
+        acceptText: 'Delete participant',
+        danger: true
+      });
+      if (!confirmed) return;
+
+      button.disabled = true;
+      button.textContent = 'Deleting…';
+      const callbackName = `mbcDeleteParticipant${Date.now()}${Math.floor(Math.random() * 10000)}`;
+      const script = document.createElement('script');
+      let finished = false;
+      const timeout = setTimeout(() => finish({ status: 'error', message: 'The delete request timed out.' }), 15000);
+      function finish(result) {
+        if (finished) return;
+        finished = true;
+        clearTimeout(timeout);
+        delete window[callbackName];
+        script.remove();
+        if (result && result.status === 'ok' && result.deleted) {
+          participants = participants.filter((person) => value(person, 'Device ID') !== deviceId);
+          bookRecords = bookRecords.filter((record) => value(record, 'Device ID') !== deviceId);
+          renderParticipants();
+          ui.updatedAt.textContent = `Deleted ${name} and ${result.bookRecordsDeleted || 0} book record(s). Last refreshed: ${new Date().toLocaleString()}`;
+          return;
+        }
+        button.disabled = false;
+        button.textContent = 'Delete';
+        void showAdminDialog({
+          eyebrow: 'Delete failed',
+          title: 'Participant not deleted',
+          message: (result && result.message) || 'This participant was not found. Refresh the dashboard and try again.',
+          acceptText: 'Got it',
+          cancelText: ''
+        });
+      }
+      window[callbackName] = finish;
+      script.onerror = () => finish({ status: 'error', message: 'Could not reach Apps Script. Deploy the current Code.gs version and try again.' });
+      const query = new URLSearchParams({
+        action: 'admin-delete-participant', key: accessKey, deviceId,
+        callback: callbackName, _: String(Date.now())
+      });
+      script.src = `${TRACKER_URL}?${query.toString()}`;
+      document.head.append(script);
+    }
+
+    let adminDialogResolver = null;
+    function showAdminDialog({ eyebrow = 'Please confirm', title, message, acceptText = 'Continue', cancelText = 'Cancel', danger = false }) {
+      if (adminDialogResolver) resolveAdminDialog(false);
+      ui.dialogEyebrow.textContent = eyebrow;
+      ui.dialogTitle.textContent = title;
+      ui.dialogMessage.textContent = message;
+      ui.dialogAccept.textContent = acceptText;
+      ui.dialogAccept.classList.toggle('danger', danger);
+      ui.dialogCancel.textContent = cancelText || 'Cancel';
+      ui.dialogCancel.classList.toggle('hidden', !cancelText);
+      ui.dialog.classList.add('open');
+      ui.dialogAccept.focus();
+      return new Promise((resolve) => { adminDialogResolver = resolve; });
+    }
+
+    function resolveAdminDialog(accepted) {
+      if (!adminDialogResolver) return;
+      const resolve = adminDialogResolver;
+      adminDialogResolver = null;
+      ui.dialog.classList.remove('open');
+      resolve(accepted);
+    }
+
+    function appendNote(container, label, note) {
+      const paragraph = document.createElement('p');
+      const strong = document.createElement('b');
+      strong.textContent = `${label}: `;
+      paragraph.append(strong, document.createTextNode(note || 'Not answered yet.'));
+      container.append(paragraph);
+    }
+
+    function value(record, key) {
+      return String(record && record[key] || '').trim();
+    }
+
+    function numberValue(valueText) {
+      return Number.parseFloat(String(valueText).replace(/,/g, '')) || 0;
+    }
+
+    function percentageValue(valueText) {
+      const parsed = numberValue(valueText);
+      return String(valueText).includes('%') ? parsed : parsed * 100;
+    }
+
+    function scheduledChaptersThroughToday() {
+      const start = new Date(2027, 0, 1);
+      const today = new Date();
+      today.setHours(23, 59, 59, 999);
+      if (today < start) return 0;
+      let chapters = 0;
+      for (const date = new Date(start); date <= today && chapters < 260; date.setDate(date.getDate() + 1)) {
+        if (date.getDay() !== 0 && date.getDay() !== 6) chapters += 1;
+      }
+      return chapters;
+    }
+
+    function getParticipantStatus(person, records, completed, expected) {
+      if (value(person, 'Reading Plan Type') === 'Customized plan') {
+        const customStatus = getCustomizedPlanStatus(person, records);
+        if (customStatus) return customStatus;
+      }
+      if (completed === 0) return { label: 'Not started', className: 'pace-not-started' };
+      if (completed > expected) return { label: `Ahead · ${completed - expected}`, className: 'pace-ahead' };
+      if (completed < expected) return { label: `Behind · ${expected - completed}`, className: 'pace-behind' };
+      return { label: 'On pace', className: 'pace-on' };
+    }
+
+    function getCustomizedPlanStatus(person, records) {
+      let schedule;
+      try {
+        schedule = JSON.parse(value(person, 'Current Plan Schedule') || '[]');
+      } catch {
+        return null;
+      }
+      const activeValue = value(person, 'Current Plan Active');
+      if (activeValue === 'No') return { label: 'No active plan', className: 'pace-not-started' };
+
+      const completedByBook = new Map();
+      records.forEach((record) => {
+        try {
+          const chapters = JSON.parse(value(record, 'Completed Chapter Numbers') || '[]');
+          completedByBook.set(value(record, 'Book'), new Set(Array.isArray(chapters) ? chapters.map(Number) : []));
+        } catch {
+          completedByBook.set(value(record, 'Book'), new Set());
+        }
+      });
+
+      const today = localDateKey(new Date());
+      if (!Array.isArray(schedule) || !schedule.length) {
+        if (activeValue === 'Yes' || (value(person, 'Current Book') && value(person, 'Current Reading'))) {
+          return getLegacyCustomizedPlanStatus(person, records, today);
+        }
+        return { label: 'No active plan', className: 'pace-not-started' };
+      }
+      const validSchedule = schedule.filter((entry) => entry && /^\d{4}-\d{2}-\d{2}$/.test(entry.date) && entry.book && Number(entry.chapter) > 0);
+      const due = validSchedule.filter((entry) => entry.date <= today);
+      const done = validSchedule.filter((entry) => completedByBook.get(String(entry.book))?.has(Number(entry.chapter))).length;
+      if (!validSchedule.length) return activeValue === 'Yes' || (value(person, 'Current Book') && value(person, 'Current Reading'))
+        ? getLegacyCustomizedPlanStatus(person, records, today)
+        : { label: 'No active plan', className: 'pace-not-started' };
+      return paceDifference(done, due.length);
+    }
+
+    function getLegacyCustomizedPlanStatus(person, records, today) {
+      const currentBook = value(person, 'Current Book');
+      const currentReading = value(person, 'Current Reading');
+      if (!currentBook || !currentReading) return { label: 'No active plan', className: 'pace-not-started' };
+      const record = records.find((item) => value(item, 'Book') === currentBook);
+      if (!record) return { label: 'On pace', className: 'pace-on' };
+
+      const startDate = parseLocalDate(value(record, 'Start Date'));
+      if (!startDate) return { label: 'On pace', className: 'pace-on' };
+      const rhythm = value(record, 'Reading Rhythm').toLowerCase();
+      let due = 0;
+      for (const date = new Date(startDate); localDateKey(date) <= today; date.setDate(date.getDate() + 1)) {
+        if (rhythm === 'daily' || (date.getDay() !== 0 && date.getDay() !== 6)) due += 1;
+      }
+      const completed = numberValue(value(record, 'Chapters Completed'));
+      return paceDifference(completed, due);
+    }
+
+    function parseLocalDate(valueText) {
+      const match = String(valueText || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (match) return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+      const date = new Date(valueText);
+      return Number.isNaN(date.getTime()) ? null : new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    }
+
+    function paceDifference(done, due) {
+      const difference = done - due;
+      if (difference > 0) return { label: `Ahead · ${difference}`, className: 'pace-ahead' };
+      if (difference < 0) return { label: `Late · ${Math.abs(difference)}`, className: 'pace-behind' };
+      return { label: 'On pace', className: 'pace-on' };
+    }
+
+    function localDateKey(date) {
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    }
+  </script>
+</body>
+</html>

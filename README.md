@@ -9,12 +9,17 @@ A responsive, single-page reading calendar for Maranatha Baptist Church. The app
 - Saves each participant's reading checkmarks and name in that browser's local storage.
 - Optional participant sync that updates the overall chapter count and current reading location in Google Sheets.
 - Book-by-book look-forward prompts and completion reflections, saved as one row per participant and book.
+- A **Book notes** editor to review or update the look-forward note and reflection for any New Testament book.
 - A reading pace reminder that compares completed chapters with the weekday plan through today.
+- Top-level summaries for chapter count, completed books, and participant name on both reading pages, plus a modal with chapter counts and percentage bars for each book across both reading plans.
+- A **Customize plans** page for dated daily or weekday book reading schedules; customized-plan chapters count toward the same 260-chapter total.
 - A first-visit help dialog that stops appearing after a name is saved in the browser.
 
-Reading checkmarks stay in the browser. After a participant name has been saved, checking or unchecking a chapter automatically submits the latest summary count and book progress to Google Sheets. Individual daily checkmarks remain private in that browser. The **Participants** tab stores overall progress and the latest checked book/chapter. The **Book Reflections** tab stores one row per started book, including the participant's look-forward note, completion date, reflection, and book progress. The **Save participant update** button can still send the current information manually.
+Reading checkmarks stay in the browser. After a participant name has been saved, checking or unchecking a chapter automatically submits the latest summary count and book progress to Google Sheets. Individual daily checkmarks remain private in that browser. The **Participants** tab stores overall progress, the latest checked book/chapter, and the most recently used reading plan (`Yearly plan` or `Customized plan`). The **Book Reflections** tab stores one row per started book, including the participant's look-forward note, completion date, reflection, and book progress. The **Save participant update** button can still send the current information manually.
 
-Before a participant starts a book in the app, the first chapter they check opens a short look-forward prompt. When all chapters in that book are checked, the app asks for a reflection. Both answers are saved locally first and sent with the next tracker update. Clearing a chapter clears that book's completion date but keeps its saved notes.
+The **Customize plans** page is available at `/nt_bible_reading/other_plan/`. It uses the same browser storage as the main calendar. Participants can add books with a daily or weekday rhythm and mark each dated chapter complete in its own month calendar. Daily plans leave Sunday for reflection; weekday plans leave the weekend for reflection or catch-up. A completed-books section lists books whose chapters are all finished. Chapter counts are combined by book and chapter, so a chapter read in both plans counts only once toward the 260 New Testament chapters. If a participant name is saved, changes from this page also sync to the same Google Sheet.
+
+Before a participant starts a book in the app, checking a chapter opens a look-forward prompt if that book has no saved answer yet. When all chapters in that book are checked, the app asks for a reflection. The **Book notes** button beside **How it works** lets participants choose any book and review or update both answers. Notes are saved locally first and sent with the next tracker update. Clearing a chapter clears that book's completion date but keeps its saved notes.
 
 ## Run locally
 
@@ -33,6 +38,8 @@ The sync flow has two parts:
 1. `index.html` posts JSON to the deployed Apps Script web app URL in `TRACKER_URL`.
 2. The Apps Script `doPost` function writes or updates the device's row in the configured spreadsheet's `Participants` tab.
 
+The administrator dashboard is served from the `admin/` folder. When this project is hosted at `/nt_bible_reading/`, open `/nt_bible_reading/admin/`. It reads participant totals, latest reading location, and book notes from the same Apps Script deployment.
+
 ### Configure the spreadsheet
 
 Create a Google Sheet with a tab named exactly `Participants`. Use these headers in row 1:
@@ -47,6 +54,10 @@ Create a Google Sheet with a tab named exactly `Participants`. Use these headers
 | F | Progress % | Completed divided by 260 |
 | G | Current Book | Book containing the latest checked reading |
 | H | Current Reading | Latest checked chapter |
+| I | Progress Data Version | Version used to sync completed chapter numbers |
+| J | Reading Plan Type | Most recently used plan: yearly or customized |
+| K | Current Plan Schedule | Saved date/book/chapter schedule for customized-plan pace status |
+| L | Current Plan Active | Yes when a customized plan is active; No when all customized plans are paused or removed |
 
 Do not put a formula in F2 or fill formulas down column F. The Apps Script writes the percentage to that column. Clear any existing broken `#REF!` formula there. The script sets the header row to the listed columns when it runs; existing data rows are kept.
 
@@ -64,6 +75,8 @@ The script creates a second tab named exactly `Book Reflections` if it does not 
 | H | Reflection |
 | I | Last Updated |
 | J | Progress % |
+| K | Completed Chapter Numbers |
+| L | Reading Rhythm |
 
 Progress updates upsert by Device ID and Book, so repeated syncs update that book's row instead of adding duplicates.
 
@@ -76,6 +89,19 @@ Progress updates upsert by Device ID and Book, so repeated syncs update that boo
 5. Set **Execute as** to your Google account and **Who has access** to **Anyone** if visitors must sync without signing in. Complete Google's authorization prompt for your own script.
 6. Keep the deployed `/exec` URL in `TRACKER_URL` in `index.html`. If the URL changes, update this constant.
 7. After every Apps Script edit, deploy a new version; saving the editor alone does not update the deployed web app.
+
+### Configure the admin dashboard
+
+1. Copy the current `Code.gs` from this project into the Apps Script project used by `TRACKER_URL`.
+2. In Apps Script, open **Project Settings** and add a Script Property named `ADMIN_ACCESS_KEY`. Set its value to a long, unique password that is not used anywhere else. Do not put the key in `index.html`, `admin/index.html`, or a public repository.
+3. Deploy the Apps Script changes as a **New version** of the existing web app. Keep **Execute as** set to the spreadsheet owner and access set to **Anyone** so the public reading tracker can continue sending updates. The admin list itself requires the Script Property key.
+4. Open `/nt_bible_reading/admin/` on your site and enter the admin key. The dashboard shows each participant's chapter total, percentage, pace status, most recently used reading plan, current book/chapter, last update, and saved book notes. Admins can delete one book record or delete a participant together with all of that participant's book records.
+5. A successful sign-in lasts 30 minutes in that browser tab. Refreshing the page keeps the current session and countdown; after expiry, sign in again. The admin key is held in that tab's session storage until sign out, expiry, or the tab session ends.
+6. The Apps Script deployment URL is public, but list requests without the correct key return no participant records.
+
+The admin list endpoint uses JSONP because Apps Script ContentService does not provide a configurable CORS response for this static page. The key is sent to the Apps Script URL during the request, so use a unique key and rotate it in Script Properties if it is exposed. Do not share an admin browser session with others.
+
+The plan type updates whenever a participant syncs from either page: activity on the main calendar records `Yearly plan`, and activity on **Customize plans** records `Customized plan`. Customized-plan status compares the participant's completed chapters against the saved plan schedule through today. Deleting a book record removes it from the spreadsheet; a later sync can add it again if the participant's browser still has that book progress saved locally.
 
 Keep `SPREADSHEET_ID` in `Code.gs`, the spreadsheet ID used by the deployed `/exec` endpoint, and the spreadsheet open in your browser identical. A successful response from the endpoint is not a visual check of whichever spreadsheet tab happens to be open.
 

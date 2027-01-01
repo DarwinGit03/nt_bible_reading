@@ -1,0 +1,1209 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173c37">
+  <title>Customize Reading Plans · MBC</title>
+  <style>
+    :root { --pine: #173c37; --pine2: #24574d; --gold: #d1a95f; --cream: #f6f3eb; --paper: #fffefa; --ink: #25312f; --muted: #74817c; --line: #e7e4da; --mint: #e7f0e9; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--ink); background: var(--cream); }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse at 12% 4%, #eadfc9 0, transparent 29rem), var(--cream); }
+    button, select { font: inherit; }
+    button { cursor: pointer; }
+    .shell { width: min(1120px, calc(100% - 36px)); margin: auto; padding: 26px 0 45px; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 20px; }
+    .brand { color: var(--pine); font-weight: 750; }
+    .brand small { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; font-weight: 500; }
+    .link { padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--pine); font-size: 12px; font-weight: 700; text-decoration: none; }
+    .hero { padding: 27px 30px; border-radius: 20px; background: var(--pine); color: white; }
+    .eyebrow { color: #e6c987; font-size: 10px; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; }
+    h1 { margin: 8px 0; font: 500 clamp(30px, 4vw, 42px)/1.1 Georgia, serif; }
+    .hero p { max-width: 720px; margin: 0; color: #d0ded8; font-size: 13px; line-height: 1.6; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 16px 0; }
+    .stat, .card { border: 1px solid var(--line); border-radius: 16px; background: var(--paper); box-shadow: 0 12px 36px #183b320d; }
+    .stat { display: flex; min-width: 0; min-height: 88px; flex-direction: column; justify-content: center; padding: 13px 16px; border-radius: 15px; text-align: left; }
+    button.stat { width: 100%; font: inherit; text-align: left; cursor: pointer; }
+    button.stat:hover, button.stat:focus-visible { border-color: var(--gold); outline: none; }
+    .stat span { display: block; color: var(--muted); font-size: 11px; }
+    .stat strong { display: block; overflow: hidden; margin-top: 3px; color: var(--pine); font: 500 23px/1.15 Georgia, serif; text-overflow: ellipsis; white-space: nowrap; }
+    .card { padding: 21px; margin-bottom: 14px; }
+    .card h2 { margin: 0 0 8px; color: var(--pine); font: 500 23px Georgia, serif; }
+    .hint { margin: 0 0 15px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .form-row { display: grid; grid-template-columns: minmax(0, 1fr) 210px auto; gap: 10px; align-items: end; }
+    label { display: block; margin: 0 0 6px; color: var(--pine); font-size: 11px; font-weight: 750; }
+    select { width: 100%; padding: 11px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); }
+    .button { padding: 11px 14px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--pine); font-size: 12px; font-weight: 750; }
+    .button.primary { border-color: var(--pine); background: var(--pine); color: #fff; }
+    .button:hover { border-color: var(--gold); }
+    .button:disabled { opacity: .5; cursor: not-allowed; }
+    .calendar-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .calendar-head h2 { margin: 0; }
+    .month-nav { display: flex; gap: 7px; }
+    .month-nav .button { min-width: 39px; padding: 9px 11px; }
+    .weekday-row, .calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 7px; }
+    .weekday-row { margin-bottom: 7px; text-align: center; color: var(--muted); font-size: 9px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    .calendar-day { position: relative; min-height: 94px; padding: 9px 8px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+    .calendar-day.empty-day { border-color: transparent; background: transparent; }
+    .calendar-day.today { border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
+    .calendar-day.completed { border-color: #c8dfcf; background: var(--mint); }
+    .calendar-date { display: block; color: var(--muted); font-size: 10px; }
+    .calendar-reading { display: block; margin-top: 8px; padding-right: 19px; color: var(--pine); font: 700 13px Georgia, serif; overflow-wrap: anywhere; }
+    .calendar-check { position: absolute; top: 8px; right: 8px; width: 16px; height: 16px; accent-color: var(--pine); cursor: pointer; }
+    .calendar-reflection { display: block; margin-top: 8px; color: var(--muted); font-size: 10px; line-height: 1.35; }
+    .completed-books { display: flex; flex-wrap: wrap; gap: 8px; }
+    .completed-book { padding: 8px 11px; border: 1px solid #c8dfcf; border-radius: 999px; background: var(--mint); color: var(--pine); font-size: 11px; font-weight: 750; }
+    .active-plan-list { display: grid; gap: 9px; }
+    .active-plan { padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+    .active-plan-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+    .active-plan-name { color: var(--pine); font: 600 16px Georgia, serif; }
+    .active-plan-meta { max-width: 70%; color: var(--muted); font-size: 10px; line-height: 1.45; text-align: right; }
+    .active-plan-pace { margin: 8px 0 0; color: var(--pine2); font-size: 11px; font-weight: 700; }
+    .active-plan-track { height: 6px; margin-top: 9px; overflow: hidden; border-radius: 8px; background: #eeece5; }
+    .active-plan-fill { height: 100%; border-radius: inherit; background: var(--gold); }
+    .active-plan-actions { display: flex; justify-content: flex-end; margin-top: 9px; }
+    .active-plan-remove { padding: 7px 10px; border: 1px solid var(--line); border-radius: 9px; background: #fff; color: var(--pine); font-size: 10px; font-weight: 750; }
+    .active-plan-remove:hover, .active-plan-remove:focus-visible { border-color: var(--gold); }
+    .schedule-preview { margin: 12px 0; padding: 11px 12px; border-radius: 11px; background: #f7f6f1; }
+    .schedule-preview strong { color: var(--pine); font-size: 11px; }
+    .schedule-preview ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 15px; margin: 8px 0 0; padding-left: 18px; color: var(--muted); font-size: 11px; }
+    .notes { margin-top: 13px; padding-top: 11px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; line-height: 1.5; white-space: pre-wrap; }
+    .notes strong { color: var(--pine); }
+    .status { min-height: 16px; margin: 10px 0 0; color: var(--muted); font-size: 11px; }
+    .empty { padding: 18px; border: 1px dashed var(--line); border-radius: 12px; color: var(--muted); font-size: 12px; text-align: center; }
+    .modal-backdrop { position: fixed; z-index: 5; inset: 0; display: none; place-items: center; padding: 18px; background: #10211dcc; }
+    .modal-backdrop.open { display: grid; }
+    .modal { width: min(100%, 480px); max-height: 90vh; overflow-y: auto; padding: 25px; border-radius: 20px; background: var(--paper); box-shadow: 0 24px 80px #0004; }
+    .confirm-modal { width: min(100%, 460px); }
+    .confirm-modal p { margin: 10px 0 0; color: #53615c; font-size: 13px; line-height: 1.6; white-space: pre-line; }
+    .modal-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+    .modal.book-progress-modal { width: min(100%, 480px); }
+    .modal h2 { margin: 5px 0 8px; color: var(--pine); font: 500 25px Georgia, serif; }
+    .modal p { color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .modal textarea { width: 100%; min-height: 130px; padding: 11px; border: 1px solid var(--line); border-radius: 10px; resize: vertical; font: inherit; font-size: 13px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 13px; }
+    .book-progress-list { display: grid; gap: 9px; max-height: 58vh; overflow-y: auto; padding: 2px 4px 2px 0; }
+    .book-progress-item { padding: 11px 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+    .book-progress-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 7px; }
+    .book-progress-name { color: var(--pine); font: 600 15px Georgia, serif; }
+    .book-progress-count { color: var(--muted); font-size: 11px; white-space: nowrap; }
+    .book-progress-track { height: 7px; overflow: hidden; border-radius: 9px; background: #eeece5; }
+    .book-progress-fill { height: 100%; border-radius: inherit; background: var(--gold); transition: width .25s; }
+    .book-progress-percent { display: block; margin-top: 5px; color: var(--muted); font-size: 10px; text-align: right; }
+    footer { margin-top: 18px; color: var(--muted); font-size: 10px; text-align: center; }
+    @media (max-width: 650px) {
+      .shell { width: min(100% - 20px, 1120px); padding-top: 16px; }
+      .hero { padding: 22px 20px; }
+      .stats { gap: 7px; }
+      .stat { min-height: 78px; padding: 10px; border-radius: 12px; }
+      .stat strong { font-size: 19px; }
+      .stat .stat-hint { font-size: 9px; }
+      .form-row { grid-template-columns: 1fr; }
+      .form-row .button { width: 100%; }
+      .schedule-preview ol { grid-template-columns: 1fr; }
+      .weekday-row, .calendar-grid { gap: 4px; }
+      .calendar-day { min-height: 77px; padding: 6px 5px; border-radius: 9px; }
+      .calendar-reading { margin-top: 7px; padding-right: 13px; font-size: 10px; }
+      .calendar-check { top: 5px; right: 5px; width: 14px; height: 14px; }
+      .calendar-reflection { font-size: 9px; }
+      .card { padding: 16px; }
+      .active-plan-head { align-items: flex-start; flex-direction: column; gap: 4px; }
+      .active-plan-meta { max-width: 100%; text-align: left; }
+      .active-plan-pace { font-size: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div class="brand">Maranatha Baptist Church<small>New Testament Reading Plan · Customize plans</small></div>
+      <a class="link" href="../">Back to main calendar</a>
+    </header>
+
+    <section class="hero">
+      <div class="eyebrow">Keep growing at your own pace</div>
+      <h1>Customize your reading plan.</h1>
+      <p>Continue a New Testament book with a daily or weekday rhythm. Your schedule shows the next dates for reading and reflection, and its progress joins your main New Testament total.</p>
+    </section>
+
+    <section class="stats" aria-label="New Testament completion">
+      <div class="stat"><span>Chapters complete</span><strong id="chapterCount">0 / 260</strong></div>
+      <button class="stat" id="bookProgressButton" type="button" aria-haspopup="dialog" aria-controls="bookProgressModal">
+        <span>Books complete</span><strong id="bookCount">0 / 27</strong><span class="stat-hint">View progress for every book</span>
+      </button>
+      <div class="stat"><span>Participant</span><strong id="participantName">On this device</strong></div>
+    </section>
+
+    <section class="card">
+      <h2>Start or continue a book</h2>
+      <p class="hint">Choose a book and a reading rhythm. Mark one chapter after each reading, or mark the whole book complete if you have already finished it.</p>
+      <div class="form-row">
+        <div><label for="bookSelect">New Testament book</label><select id="bookSelect"></select></div>
+        <div><label for="cadenceSelect">Reading rhythm</label><select id="cadenceSelect"><option value="daily">Every day (including Sunday)</option><option value="weekdays" selected>Weekdays · weekend reflection/catch-up</option></select></div>
+        <button class="button primary" id="addBookButton" type="button">Add to my plans</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="calendar-head">
+        <h2 id="otherMonthTitle">January 2027</h2>
+        <div class="month-nav">
+          <button class="button" id="previousOtherMonth" type="button" aria-label="Previous month">‹</button>
+          <button class="button" id="nextOtherMonth" type="button" aria-label="Next month">›</button>
+        </div>
+      </div>
+      <p class="hint">Check a date after you finish that chapter. Your book-by-date progress saves on this device and syncs with your participant update.</p>
+      <div class="weekday-row" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+      <div class="calendar-grid" id="otherCalendarGrid" aria-label="Customized reading plan calendar"></div>
+    </section>
+
+    <section class="card">
+      <h2>Books completed</h2>
+      <p class="hint">Books appear here when all their chapters are marked complete.</p>
+      <div class="completed-books" id="completedBooks"></div>
+    </section>
+
+    <section class="card">
+      <h2>Reading updates</h2>
+      <p class="hint">A checked chapter updates your New Testament total and syncs to the church tracker when your participant name is saved.</p>
+      <p class="status" id="syncStatus" role="status">Progress saves on this device automatically.</p>
+    </section>
+
+    <section class="card">
+      <h2>My active reading plans</h2>
+      <p class="hint">Read one book at a time. Stop the current plan to clear its calendar dates; completed chapter progress stays saved.</p>
+      <div class="active-plan-list" id="activePlanList"></div>
+    </section>
+
+    <footer>Book progress is saved in this browser. If your name is saved in the main reading plan, updates sync to the church tracker.</footer>
+  </main>
+
+  <div class="modal-backdrop" id="promptModal" role="dialog" aria-modal="true" aria-labelledby="promptTitle">
+    <div class="modal">
+      <div class="eyebrow" id="promptEyebrow">Before you begin</div>
+      <h2 id="promptTitle">A note for this book</h2>
+      <p id="promptQuestion"></p>
+      <label id="promptLabel" for="promptAnswer">Your response</label>
+      <textarea id="promptAnswer" maxlength="2000"></textarea>
+      <div class="modal-actions">
+        <button class="button" id="cancelPrompt" type="button">Not now</button>
+        <button class="button primary" id="savePrompt" type="button">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="bookProgressModal" role="dialog" aria-modal="true" aria-labelledby="bookProgressTitle">
+    <div class="modal book-progress-modal">
+      <button class="modal-close" id="closeBookProgress" type="button" aria-label="Close">×</button>
+      <div class="eyebrow">Your reading journey</div>
+      <h2 id="bookProgressTitle">Progress by book</h2>
+      <p>Chapter totals combine your yearly plan and customized plans. Each chapter is counted once.</p>
+      <div class="book-progress-list" id="bookProgressList"></div>
+      <div class="modal-actions"><button class="button" id="doneBookProgress" type="button">Done</button></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
+    <div class="modal confirm-modal">
+      <div class="eyebrow" id="confirmEyebrow">Reading plan</div>
+      <h2 id="confirmTitle">Please confirm</h2>
+      <p id="confirmMessage"></p>
+      <div class="modal-actions">
+        <button class="button" id="confirmCancel" type="button">Cancel</button>
+        <button class="button primary" id="confirmAccept" type="button">Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    'use strict';
+
+    const STORAGE_KEY = 'mbc-nt-reading-2027';
+    const TRACKER_URL = 'https://script.google.com/macros/s/AKfycbz-M96NjfmWQJiruEAcn9PedehdOFffLBH8wrUhSA48xHBTdn7HIOyuJHeXkIKiCbxK/exec';
+    const BOOKS = [
+      ['Matthew', 28], ['Mark', 16], ['Luke', 24], ['John', 21], ['Acts', 28], ['Romans', 16],
+      ['1 Corinthians', 16], ['2 Corinthians', 13], ['Galatians', 6], ['Ephesians', 6],
+      ['Philippians', 4], ['Colossians', 4], ['1 Thessalonians', 5], ['2 Thessalonians', 3],
+      ['1 Timothy', 6], ['2 Timothy', 4], ['Titus', 3], ['Philemon', 1], ['Hebrews', 13],
+      ['James', 5], ['1 Peter', 5], ['2 Peter', 3], ['1 John', 5], ['2 John', 1],
+      ['3 John', 1], ['Jude', 1], ['Revelation', 22]
+    ];
+    const ui = {
+      bookSelect: document.getElementById('bookSelect'), cadenceSelect: document.getElementById('cadenceSelect'),
+      addBookButton: document.getElementById('addBookButton'),
+      bookProgressButton: document.getElementById('bookProgressButton'),
+      bookProgressModal: document.getElementById('bookProgressModal'),
+      bookProgressList: document.getElementById('bookProgressList'),
+      calendarGrid: document.getElementById('otherCalendarGrid'), monthTitle: document.getElementById('otherMonthTitle'),
+      completedBooks: document.getElementById('completedBooks'),
+      activePlanList: document.getElementById('activePlanList'),
+      chapterCount: document.getElementById('chapterCount'), bookCount: document.getElementById('bookCount'),
+      participantName: document.getElementById('participantName'), syncStatus: document.getElementById('syncStatus'),
+      promptModal: document.getElementById('promptModal'),
+      promptEyebrow: document.getElementById('promptEyebrow'), promptTitle: document.getElementById('promptTitle'),
+      promptQuestion: document.getElementById('promptQuestion'), promptLabel: document.getElementById('promptLabel'),
+      promptAnswer: document.getElementById('promptAnswer'), savePrompt: document.getElementById('savePrompt'),
+      confirmModal: document.getElementById('confirmModal'), confirmEyebrow: document.getElementById('confirmEyebrow'),
+      confirmTitle: document.getElementById('confirmTitle'), confirmMessage: document.getElementById('confirmMessage'),
+      confirmCancel: document.getElementById('confirmCancel'), confirmAccept: document.getElementById('confirmAccept')
+    };
+    const state = loadState();
+    if (!state.otherPlan.month) state.otherPlan.month = `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, '0')}`;
+    rebuildOtherSchedule();
+    saveState();
+    let pendingAction = null;
+    let syncTimer;
+
+    populateBooks();
+    render();
+    void refreshProgressFromTracker();
+    ui.addBookButton.addEventListener('click', addBookPlan);
+    ui.bookProgressButton.addEventListener('click', openBookProgress);
+    document.getElementById('closeBookProgress').addEventListener('click', closeBookProgress);
+    document.getElementById('doneBookProgress').addEventListener('click', closeBookProgress);
+    document.getElementById('previousOtherMonth').addEventListener('click', () => changeCalendarMonth(-1));
+    document.getElementById('nextOtherMonth').addEventListener('click', () => changeCalendarMonth(1));
+    document.getElementById('cancelPrompt').addEventListener('click', closePrompt);
+    ui.savePrompt.addEventListener('click', savePrompt);
+    ui.confirmCancel.addEventListener('click', () => resolveConfirmation(false));
+    ui.confirmAccept.addEventListener('click', () => resolveConfirmation(true));
+    ui.confirmModal.addEventListener('click', (event) => {
+      if (event.target === ui.confirmModal) resolveConfirmation(false);
+    });
+    ui.promptModal.addEventListener('click', (event) => {
+      if (event.target === ui.promptModal) closePrompt();
+    });
+    ui.bookProgressModal.addEventListener('click', (event) => {
+      if (event.target === ui.bookProgressModal) closeBookProgress();
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      if (ui.confirmModal.classList.contains('open')) resolveConfirmation(false);
+      else if (ui.bookProgressModal.classList.contains('open')) closeBookProgress();
+      else closePrompt();
+    });
+
+    function loadState() {
+      const base = {
+        done: [], deviceId: createDeviceId(), name: '', books: {},
+        otherPlan: { selectedBooks: [], pausedBooks: [], cadences: {}, completedChapters: {}, schedule: {}, scheduleVersion: 0, doneDates: [], month: '', lastRead: null }
+      };
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        if (!saved || typeof saved !== 'object') return base;
+        const other = saved.otherPlan && typeof saved.otherPlan === 'object' ? saved.otherPlan : {};
+        return {
+          ...base,
+          ...saved,
+          done: Array.isArray(saved.done) ? saved.done : [],
+          books: saved.books && typeof saved.books === 'object' && !Array.isArray(saved.books) ? saved.books : {},
+          otherPlan: {
+            ...base.otherPlan,
+            ...other,
+            selectedBooks: Array.isArray(other.selectedBooks) ? other.selectedBooks : [],
+            pausedBooks: Array.isArray(other.pausedBooks) ? other.pausedBooks : [],
+            cadences: other.cadences && typeof other.cadences === 'object' ? other.cadences : {},
+            completedChapters: other.completedChapters && typeof other.completedChapters === 'object' ? other.completedChapters : {},
+            schedule: other.schedule && typeof other.schedule === 'object' ? other.schedule : {},
+            scheduleVersion: Number(other.scheduleVersion) || 0,
+            doneDates: Array.isArray(other.doneDates) ? other.doneDates : [],
+            month: typeof other.month === 'string' ? other.month : ''
+          }
+        };
+      } catch {
+        return base;
+      }
+    }
+
+    function createDeviceId() {
+      if (window.crypto && typeof window.crypto.randomUUID === 'function') return `mbc-${window.crypto.randomUUID()}`;
+      return `mbc-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function rebuildOtherSchedule() {
+      if (state.otherPlan.scheduleVersion >= 4) return;
+      const previousSchedule = state.otherPlan.schedule;
+      const previousDone = new Set(state.otherPlan.doneDates);
+      const completedPairs = new Set(Object.entries(previousSchedule)
+        .filter(([key]) => previousDone.has(key))
+        .map(([, entry]) => `${entry.book}|${Number(entry.chapter)}`));
+      const previousDates = Object.keys(previousSchedule).sort();
+      let cursor = previousDates.length
+        ? new Date(`${previousDates[0]}T12:00:00`)
+        : new Date();
+      cursor.setHours(12, 0, 0, 0);
+      state.otherPlan.schedule = {};
+
+      state.otherPlan.selectedBooks.forEach((book) => {
+        if (state.otherPlan.pausedBooks.includes(book)) return;
+        const info = bookInfo(book);
+        if (!info) return;
+        const [, total] = info;
+        const cadence = state.otherPlan.cadences[book] || 'weekdays';
+        for (let chapter = 1; chapter <= total; chapter += 1) {
+          while (cadence !== 'daily' && (cursor.getDay() === 0 || cursor.getDay() === 6)) {
+            cursor.setDate(cursor.getDate() + 1);
+          }
+          state.otherPlan.schedule[dateKey(cursor)] = { book, chapter };
+          cursor.setDate(cursor.getDate() + 1);
+        }
+      });
+
+      state.otherPlan.doneDates = Object.entries(state.otherPlan.schedule)
+        .filter(([, entry]) => completedPairs.has(`${entry.book}|${Number(entry.chapter)}`))
+        .map(([key]) => key);
+      state.otherPlan.scheduleVersion = 4;
+    }
+
+    function populateBooks() {
+      ui.bookSelect.replaceChildren(...BOOKS.map(([name]) => {
+        const option = document.createElement('option');
+        option.value = name;
+        option.textContent = name;
+        return option;
+      }));
+    }
+
+    function render() {
+      pruneCompletedPlans();
+      clearPausedPlanDates();
+      const completed = allCompletedChapters();
+      const booksCompleted = BOOKS.filter(([book, total]) => completedForBook(book).size === total).length;
+      ui.chapterCount.textContent = `${completed.size} / 260`;
+      ui.bookCount.textContent = `${booksCompleted} / 27`;
+      ui.participantName.textContent = state.name.trim() || 'On this device';
+      if (ui.bookProgressModal.classList.contains('open')) renderBookProgressList();
+      renderCalendar();
+      renderCompletedBooks();
+      renderActivePlans();
+    }
+
+    function pruneCompletedPlans() {
+      const today = dateKey(new Date());
+      const completedBooks = new Set(state.otherPlan.selectedBooks.filter((book) => {
+        const info = bookInfo(book);
+        return info && completedForBook(book).size >= info[1];
+      }));
+      if (!completedBooks.size) return;
+
+      state.otherPlan.selectedBooks = state.otherPlan.selectedBooks.filter((book) => !completedBooks.has(book));
+      Object.keys(state.otherPlan.schedule).forEach((key) => {
+        if (key >= today && completedBooks.has(state.otherPlan.schedule[key].book)) {
+          delete state.otherPlan.schedule[key];
+        }
+      });
+      reflowActivePlansFromToday();
+      saveState();
+    }
+
+    function reflowActivePlansFromToday() {
+      const today = dateKey(new Date());
+      const activeBooks = new Set(state.otherPlan.selectedBooks.filter((book) => !state.otherPlan.pausedBooks.includes(book)));
+      Object.keys(state.otherPlan.schedule).forEach((key) => {
+        const entry = state.otherPlan.schedule[key];
+        if (key >= today && activeBooks.has(entry.book)) {
+          delete state.otherPlan.schedule[key];
+          state.otherPlan.doneDates = state.otherPlan.doneDates.filter((doneKey) => doneKey !== key);
+        }
+      });
+      activeBooks.forEach((book) => {
+        ensureBookSchedule(book, state.otherPlan.cadences[book] || 'weekdays');
+      });
+    }
+
+    function clearPausedPlanDates() {
+      const pausedBooks = new Set(state.otherPlan.pausedBooks);
+      let changed = false;
+      Object.keys(state.otherPlan.schedule).forEach((key) => {
+        const entry = state.otherPlan.schedule[key];
+        if (entry && pausedBooks.has(entry.book)) {
+          delete state.otherPlan.schedule[key];
+          state.otherPlan.doneDates = state.otherPlan.doneDates.filter((doneKey) => doneKey !== key);
+          changed = true;
+        }
+      });
+      if (changed) saveState();
+    }
+
+    function renderActivePlans() {
+      ui.activePlanList.replaceChildren();
+      const activeBooks = state.otherPlan.selectedBooks.filter((book) => bookInfo(book));
+      if (!activeBooks.length) {
+        const empty = document.createElement('div');
+        empty.className = 'empty';
+        empty.textContent = 'No active book plan. Choose a book above to start one.';
+        ui.activePlanList.append(empty);
+        return;
+      }
+
+      activeBooks.forEach((book) => {
+        const [, total] = bookInfo(book);
+        const count = completedForBook(book).size;
+        const percentage = Math.round((count / total) * 100);
+        const item = document.createElement('article');
+        item.className = 'active-plan';
+        const head = document.createElement('div');
+        head.className = 'active-plan-head';
+        const name = document.createElement('strong');
+        name.className = 'active-plan-name';
+        name.textContent = book;
+        const rhythm = state.otherPlan.cadences[book] === 'daily'
+          ? 'Every day, including Sunday'
+          : 'Weekdays · weekend reflection/catch-up';
+        const meta = document.createElement('span');
+        meta.className = 'active-plan-meta';
+        meta.textContent = `${count} / ${total} chapters · ${percentage}% · ${rhythm}`;
+        const isPaused = state.otherPlan.pausedBooks.includes(book);
+        if (isPaused) meta.textContent = `Paused | ${meta.textContent}`;
+        head.append(name, meta);
+        const track = document.createElement('div');
+        track.className = 'active-plan-track';
+        const fill = document.createElement('div');
+        fill.className = 'active-plan-fill';
+        fill.style.width = `${percentage}%`;
+        track.append(fill);
+        const nextChapter = firstUnreadChapter(book);
+        const pace = document.createElement('p');
+        pace.className = 'active-plan-pace';
+        pace.textContent = isPaused ? 'Paused · resume to continue your reading schedule.' : getPlanPace(book, count);
+        const actions = document.createElement('div');
+        actions.className = 'active-plan-actions';
+        if (!isPaused && nextChapter) {
+          const markRead = document.createElement('button');
+          markRead.type = 'button';
+          markRead.className = 'active-plan-remove';
+          markRead.textContent = `Mark ${book} ${nextChapter} read`;
+          markRead.addEventListener('click', () => completeChapter(book, nextChapter));
+          actions.append(markRead);
+
+          const finishBook = document.createElement('button');
+          finishBook.type = 'button';
+          finishBook.className = 'active-plan-remove';
+          finishBook.textContent = `Mark ${book} complete`;
+          finishBook.addEventListener('click', () => markBookComplete(book));
+          actions.append(finishBook);
+        }
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'active-plan-remove';
+        remove.textContent = isPaused ? 'Resume plan' : count ? 'Pause plan' : 'Remove plan';
+        remove.setAttribute('aria-label', `${isPaused ? 'Resume' : count ? 'Pause' : 'Remove'} ${book} reading plan`);
+        remove.addEventListener('click', () => isPaused ? resumeBookPlan(book) : pauseOrRemovePlan(book));
+        actions.append(remove);
+        item.append(head, track, pace, actions);
+        ui.activePlanList.append(item);
+      });
+    }
+
+    function getPlanPace(book, completedCount) {
+      const today = dateKey(new Date());
+      const expected = Object.entries(state.otherPlan.schedule)
+        .filter(([key, entry]) => key <= today && entry && entry.book === book)
+        .length;
+      const difference = completedCount - expected;
+      if (difference > 0) return `Ahead by ${difference} ${difference === 1 ? 'chapter' : 'chapters'} · keep your steady rhythm.`;
+      if (difference < 0) return `${Math.abs(difference)} ${difference === -1 ? 'chapter' : 'chapters'} behind schedule · you can catch up at your own pace.`;
+      return 'On pace · you are keeping up with your reading schedule.';
+    }
+
+    function openBookProgress() {
+      renderBookProgressList();
+      ui.bookProgressModal.classList.add('open');
+      document.getElementById('closeBookProgress').focus();
+    }
+
+    function closeBookProgress() {
+      ui.bookProgressModal.classList.remove('open');
+      ui.bookProgressButton.focus();
+    }
+
+    function renderBookProgressList() {
+      ui.bookProgressList.replaceChildren();
+      BOOKS.forEach(([book, total]) => {
+        const count = completedForBook(book).size;
+        const percentage = Math.round((count / total) * 100);
+        const item = document.createElement('article');
+        item.className = 'book-progress-item';
+        const heading = document.createElement('div');
+        heading.className = 'book-progress-head';
+        const name = document.createElement('strong');
+        name.className = 'book-progress-name';
+        name.textContent = book;
+        const countLabel = document.createElement('span');
+        countLabel.className = 'book-progress-count';
+        countLabel.textContent = `${count} / ${total} chapters`;
+        heading.append(name, countLabel);
+
+        const track = document.createElement('div');
+        track.className = 'book-progress-track';
+        track.setAttribute('role', 'progressbar');
+        track.setAttribute('aria-label', `${book} completion`);
+        track.setAttribute('aria-valuemin', '0');
+        track.setAttribute('aria-valuemax', String(total));
+        track.setAttribute('aria-valuenow', String(count));
+        const fill = document.createElement('div');
+        fill.className = 'book-progress-fill';
+        fill.style.width = `${percentage}%`;
+        track.append(fill);
+
+        const percentLabel = document.createElement('span');
+        percentLabel.className = 'book-progress-percent';
+        percentLabel.textContent = `${percentage}% complete`;
+        item.append(heading, track, percentLabel);
+        ui.bookProgressList.append(item);
+      });
+    }
+
+    function renderCalendar() {
+      const [year, month] = state.otherPlan.month.split('-').map(Number);
+      const firstDay = new Date(year, month - 1, 1);
+      const dayCount = new Date(year, month, 0).getDate();
+      const mainPlan = buildCalendarPlan();
+      ui.monthTitle.textContent = new Intl.DateTimeFormat('en-PH', { month: 'long', year: 'numeric' }).format(firstDay);
+      ui.calendarGrid.replaceChildren();
+
+      for (let index = 0; index < firstDay.getDay(); index += 1) {
+        const blank = document.createElement('div');
+        blank.className = 'calendar-day empty-day';
+        blank.setAttribute('aria-hidden', 'true');
+        ui.calendarGrid.append(blank);
+      }
+
+      for (let day = 1; day <= dayCount; day += 1) {
+        const date = new Date(year, month - 1, day);
+        const key = dateKey(date);
+        const entry = state.otherPlan.schedule[key];
+        const isDone = Boolean(entry && (state.otherPlan.doneDates.includes(key) || completedForBook(entry.book).has(Number(entry.chapter))));
+        const cell = document.createElement('div');
+        cell.className = `calendar-day${isDone ? ' completed' : ''}${key === dateKey(new Date()) ? ' today' : ''}`;
+        const dateLabel = document.createElement('span');
+        dateLabel.className = 'calendar-date';
+        dateLabel.textContent = day;
+        cell.append(dateLabel);
+
+        if (entry) {
+          const reading = document.createElement('span');
+          reading.className = 'calendar-reading';
+          reading.textContent = `${entry.book} ${entry.chapter}`;
+          const checkbox = document.createElement('input');
+          checkbox.type = 'checkbox';
+          checkbox.className = 'calendar-check';
+          checkbox.checked = isDone;
+          checkbox.setAttribute('aria-label', `Mark ${entry.book} ${entry.chapter} on ${key} complete`);
+          checkbox.addEventListener('change', () => setScheduledDateComplete(key, checkbox.checked));
+          cell.append(reading, checkbox);
+        } else {
+          const reflection = document.createElement('span');
+          reflection.className = 'calendar-reflection';
+          reflection.textContent = date.getDay() === 0 || date.getDay() === 6
+            ? 'Reflect · catch up'
+            : 'No book scheduled';
+          cell.append(reflection);
+        }
+        ui.calendarGrid.append(cell);
+      }
+    }
+
+    function renderCompletedBooks() {
+      ui.completedBooks.replaceChildren();
+      const finished = BOOKS.filter(([book, total]) => completedForBook(book).size >= total);
+      if (!finished.length) {
+        const empty = document.createElement('div');
+        empty.className = 'empty';
+        empty.textContent = 'No completed books yet.';
+        ui.completedBooks.append(empty);
+        return;
+      }
+      finished.forEach(([book]) => {
+        const badge = document.createElement('span');
+        badge.className = 'completed-book';
+        badge.textContent = `✓ ${book}`;
+        ui.completedBooks.append(badge);
+      });
+    }
+
+    function changeCalendarMonth(offset) {
+      const [year, month] = state.otherPlan.month.split('-').map(Number);
+      const next = new Date(year, month - 1 + offset, 1);
+      state.otherPlan.month = `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}`;
+      saveState();
+      renderCalendar();
+    }
+
+    function renderBookPlan(book) {
+      const [, total] = bookInfo(book);
+      const readChapters = completedForBook(book);
+      const completedCount = readChapters.size;
+      const nextChapter = firstUnreadChapter(book);
+      const card = document.createElement('article');
+      card.className = 'book-plan';
+      const head = document.createElement('div');
+      head.className = 'book-head';
+      const headingWrap = document.createElement('div');
+      const title = document.createElement('h3');
+      title.textContent = book;
+      const cadence = state.otherPlan.cadences[book] || 'weekdays';
+      const subtitle = document.createElement('div');
+      subtitle.className = 'book-sub';
+      subtitle.textContent = `${cadence === 'daily' ? 'Every day, including Sunday' : 'Weekdays · weekends for reflection/catch-up'} · ${completedCount} of ${total} chapters`;
+      headingWrap.append(title, subtitle);
+      const remove = makeButton('Remove plan', () => {
+        state.otherPlan.selectedBooks = state.otherPlan.selectedBooks.filter((item) => item !== book);
+        Object.keys(state.otherPlan.schedule).forEach((key) => {
+          if (state.otherPlan.schedule[key].book === book) delete state.otherPlan.schedule[key];
+        });
+        saveState();
+        render();
+      });
+      head.append(headingWrap, remove);
+      const track = document.createElement('div');
+      track.className = 'progress-track';
+      const fill = document.createElement('i');
+      fill.style.width = `${Math.round((completedCount / total) * 100)}%`;
+      track.append(fill);
+      const next = document.createElement('p');
+      next.className = 'next-reading';
+      next.textContent = nextChapter ? `Next chapter: ${book} ${nextChapter}` : 'Book completed';
+      const actions = document.createElement('div');
+      actions.className = 'plan-actions';
+      if (nextChapter) {
+        actions.append(makeButton(`Mark ${book} ${nextChapter} read`, () => completeChapter(book, nextChapter), true));
+        actions.append(makeButton('Mark whole book complete', () => markBookComplete(book)));
+      }
+      const notes = state.books[book] || {};
+      const noteBox = document.createElement('div');
+      noteBox.className = 'notes';
+      const look = document.createElement('div');
+      look.append(noteLabel('Look Forward'), document.createTextNode(notes.lookForward || 'Not answered yet.'));
+      const reflection = document.createElement('div');
+      reflection.style.marginTop = '6px';
+      reflection.append(noteLabel('Reflection'), document.createTextNode(notes.reflection || 'Not answered yet.'));
+      noteBox.append(look, reflection);
+      card.append(head, track, next, actions, noteBox);
+      return card;
+    }
+
+    function renderUpcomingSchedule(book, cadence) {
+      const preview = document.createElement('div');
+      preview.className = 'schedule-preview';
+      const heading = document.createElement('strong');
+      heading.textContent = 'Upcoming dates';
+      const dates = document.createElement('ol');
+      const [, total] = bookInfo(book);
+      const remaining = [];
+      const complete = completedForBook(book);
+      for (let chapter = 1; chapter <= total; chapter += 1) {
+        if (!complete.has(chapter)) remaining.push(chapter);
+      }
+      let chapterIndex = 0;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      for (let offset = 0; offset < 7; offset += 1) {
+        const date = new Date(today);
+        date.setDate(today.getDate() + offset);
+        const weekday = date.getDay();
+        const sunday = weekday === 0;
+        const scheduledReading = cadence === 'daily' || (weekday !== 0 && weekday !== 6);
+        let activity;
+        if (cadence === 'weekdays' && (weekday === 0 || weekday === 6)) {
+          activity = 'Reflection / catch-up';
+        } else if (scheduledReading && remaining[chapterIndex] !== undefined) {
+          activity = `${book} ${remaining[chapterIndex]}`;
+          chapterIndex += 1;
+        } else {
+          activity = 'Book completed';
+        }
+
+        const item = document.createElement('li');
+        const dateLabel = new Intl.DateTimeFormat('en-PH', {
+          weekday: 'long', month: 'long', day: 'numeric'
+        }).format(date);
+        item.textContent = `${dateLabel} — ${activity}`;
+        dates.append(item);
+      }
+
+      preview.append(heading, dates);
+      return preview;
+    }
+
+    function noteLabel(text) {
+      const label = document.createElement('strong');
+      label.textContent = `${text}: `;
+      return label;
+    }
+
+    function makeButton(text, action, primary = false) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = `button${primary ? ' primary' : ''}`;
+      button.textContent = text;
+      button.addEventListener('click', action);
+      return button;
+    }
+
+    async function addBookPlan() {
+      const book = ui.bookSelect.value;
+      const cadence = ui.cadenceSelect.value;
+      const otherActiveBooks = state.otherPlan.selectedBooks.filter((activeBook) =>
+        activeBook !== book && !state.otherPlan.pausedBooks.includes(activeBook)
+      );
+      if (otherActiveBooks.length) {
+        const currentPlanNames = otherActiveBooks.join(', ');
+        const shouldReplace = await showConfirmation({
+          eyebrow: 'Change reading plan',
+          title: `Start ${book}?`,
+          message: `You already have an active plan for ${currentPlanNames}. The current plan will be paused if it has reading progress, or removed if it has none. ${book} will start on the next available reading day.`,
+          acceptText: `Start ${book}`
+        });
+        if (!shouldReplace) return;
+        otherActiveBooks.forEach(pausePlan);
+      }
+      const previousCadence = state.otherPlan.cadences[book];
+      if (state.otherPlan.selectedBooks.includes(book) && previousCadence && previousCadence !== cadence) {
+        const completed = completedForBook(book);
+        Object.keys(state.otherPlan.schedule).forEach((key) => {
+          const entry = state.otherPlan.schedule[key];
+          if (entry.book === book && !completed.has(Number(entry.chapter))) {
+            delete state.otherPlan.schedule[key];
+            state.otherPlan.doneDates = state.otherPlan.doneDates.filter((doneKey) => doneKey !== key);
+          }
+        });
+      }
+      if (!state.otherPlan.selectedBooks.includes(book)) state.otherPlan.selectedBooks.push(book);
+      state.otherPlan.pausedBooks = state.otherPlan.pausedBooks.filter((pausedBook) => pausedBook !== book);
+      state.otherPlan.cadences[book] = cadence;
+      ensureBookSchedule(book, cadence);
+      const notes = state.books[book] || {};
+      state.books[book] = { ...notes, startDate: notes.startDate || dateKey(new Date()) };
+      saveState();
+      render();
+      queueSync();
+    }
+
+    function clearBookSchedule(book) {
+      Object.keys(state.otherPlan.schedule).forEach((key) => {
+        if (state.otherPlan.schedule[key].book === book) {
+          delete state.otherPlan.schedule[key];
+          state.otherPlan.doneDates = state.otherPlan.doneDates.filter((doneKey) => doneKey !== key);
+        }
+      });
+    }
+
+    function pausePlan(book) {
+      const completed = completedForBook(book);
+      if (!completed.size) {
+        removeBookPlan(book);
+        return;
+      }
+      if (!state.otherPlan.pausedBooks.includes(book)) state.otherPlan.pausedBooks.push(book);
+      clearBookSchedule(book);
+    }
+
+    function removeBookPlan(book) {
+      state.otherPlan.selectedBooks = state.otherPlan.selectedBooks.filter((item) => item !== book);
+      state.otherPlan.pausedBooks = state.otherPlan.pausedBooks.filter((item) => item !== book);
+      clearBookSchedule(book);
+      delete state.otherPlan.cadences[book];
+    }
+
+    function pauseOrRemovePlan(book) {
+      pausePlan(book);
+      reflowActivePlansFromToday();
+      saveState();
+      render();
+      queueSync();
+    }
+
+    async function resumeBookPlan(book) {
+      const otherActiveBooks = state.otherPlan.selectedBooks.filter((activeBook) =>
+        activeBook !== book && !state.otherPlan.pausedBooks.includes(activeBook)
+      );
+      if (otherActiveBooks.length) {
+        const shouldReplace = await showConfirmation({
+          eyebrow: 'Change reading plan',
+          title: `Resume ${book}?`,
+          message: `You already have an active plan for ${otherActiveBooks.join(', ')}. The current plan will be paused if it has progress, or removed if it has none.`,
+          acceptText: `Resume ${book}`
+        });
+        if (!shouldReplace) return;
+        otherActiveBooks.forEach(pausePlan);
+      }
+      state.otherPlan.pausedBooks = state.otherPlan.pausedBooks.filter((pausedBook) => pausedBook !== book);
+      ensureBookSchedule(book, state.otherPlan.cadences[book] || 'weekdays');
+      reflowActivePlansFromToday();
+      saveState();
+      render();
+      queueSync();
+    }
+
+    function ensureBookSchedule(book, cadence) {
+      if (state.otherPlan.pausedBooks.includes(book)) return;
+      const info = bookInfo(book);
+      if (!info) return;
+      const [, total] = info;
+      const assigned = Object.values(state.otherPlan.schedule)
+        .filter((entry) => entry && entry.book === book)
+        .map((entry) => Number(entry.chapter));
+      const chapters = Array.from({ length: total }, (_, index) => index + 1)
+        .filter((chapter) => !assigned.includes(chapter));
+      if (!chapters.length) return;
+
+      let cursor = new Date();
+      cursor.setHours(12, 0, 0, 0);
+      let chapterIndex = 0;
+      while (chapterIndex < chapters.length) {
+        const weekday = cursor.getDay();
+        const isReadingDay = cadence === 'daily' || (weekday !== 0 && weekday !== 6);
+        const key = dateKey(cursor);
+        if (isReadingDay && !state.otherPlan.schedule[key]) {
+          state.otherPlan.schedule[key] = { book, chapter: chapters[chapterIndex] };
+          chapterIndex += 1;
+        }
+        cursor.setDate(cursor.getDate() + 1);
+        if (cursor.getFullYear() > new Date().getFullYear() + 5) break;
+      }
+    }
+
+    function setScheduledDateComplete(key, isComplete) {
+      const entry = state.otherPlan.schedule[key];
+      if (!entry) return;
+      const action = () => {
+        recordBookChapter(entry.book, Number(entry.chapter), isComplete, key);
+      };
+
+      const notes = state.books[entry.book] || {};
+      if (isComplete && !notes.lookForward) openNotePrompt('lookForward', entry.book, action);
+      else action();
+    }
+
+    function recordBookChapter(book, chapter, isComplete, scheduledDate = '') {
+      const info = bookInfo(book);
+      if (!info || chapter < 1 || chapter > info[1]) return;
+      const chapters = new Set((state.otherPlan.completedChapters[book] || []).map(Number));
+      if (isComplete) chapters.add(chapter);
+      else chapters.delete(chapter);
+
+      state.otherPlan.completedChapters[book] = [...chapters].sort((first, second) => first - second);
+      if (isComplete && scheduledDate && !state.otherPlan.doneDates.includes(scheduledDate)) {
+        state.otherPlan.doneDates.push(scheduledDate);
+      } else if (!isComplete && scheduledDate) {
+        state.otherPlan.doneDates = state.otherPlan.doneDates.filter((date) => date !== scheduledDate);
+      }
+
+      const readDate = scheduledDate || dateKey(new Date());
+      const notes = state.books[book] || {};
+      const completeCount = completedForBook(book).size;
+      state.books[book] = {
+        ...notes,
+        startDate: notes.startDate || readDate,
+        completedDate: completeCount >= info[1] ? (notes.completedDate || readDate) : ''
+      };
+      if (isComplete) {
+        state.otherPlan.lastRead = { book, chapter, date: readDate };
+        if (!state.otherPlan.selectedBooks.includes(book)) state.otherPlan.selectedBooks.push(book);
+      }
+
+      saveState();
+      render();
+      queueSync();
+      if (isComplete && completeCount >= info[1] && !state.books[book].reflection) {
+        openNotePrompt('reflection', book);
+      }
+    }
+
+    function completedForBook(book) {
+      const completed = new Set((state.otherPlan.completedChapters[book] || []).map(Number));
+      const calendarPlan = buildCalendarPlan();
+      state.done.forEach((key) => {
+        const reading = calendarPlan[key];
+        if (!reading || reading.book !== book) return;
+        const chapter = Number(reading.reading.match(/(\d+)$/)?.[1]);
+        if (chapter) completed.add(chapter);
+      });
+      return completed;
+    }
+
+    function allCompletedChapters() {
+      const completed = new Set();
+      BOOKS.forEach(([book]) => completedForBook(book).forEach((chapter) => completed.add(`${book}|${chapter}`)));
+      return completed;
+    }
+
+    function firstUnreadChapter(book) {
+      const [, total] = bookInfo(book);
+      const completed = completedForBook(book);
+      for (let chapter = 1; chapter <= total; chapter += 1) {
+        if (!completed.has(chapter)) return chapter;
+      }
+      return 0;
+    }
+
+    function completeChapter(book, chapter) {
+      const action = () => {
+        const scheduledDate = Object.keys(state.otherPlan.schedule).find((key) => {
+          const entry = state.otherPlan.schedule[key];
+          return entry.book === book && Number(entry.chapter) === Number(chapter);
+        });
+        recordBookChapter(book, Number(chapter), true, scheduledDate || dateKey(new Date()));
+      };
+      const notes = state.books[book] || {};
+      if (!notes.lookForward) {
+        openNotePrompt('lookForward', book, action);
+      } else {
+        action();
+      }
+    }
+
+    async function markBookComplete(book) {
+      const confirmed = await showConfirmation({
+        eyebrow: 'Complete this book',
+        title: `Mark ${book} complete?`,
+        message: `This will mark all chapters of ${book} as read.`,
+        acceptText: 'Mark complete'
+      });
+      if (!confirmed) return;
+      const action = () => {
+        const [, total] = bookInfo(book);
+        state.otherPlan.completedChapters[book] = Array.from({ length: total }, (_, index) => index + 1);
+        if (!state.otherPlan.selectedBooks.includes(book)) state.otherPlan.selectedBooks.push(book);
+        const notes = state.books[book] || {};
+        Object.entries(state.otherPlan.schedule).forEach(([key, entry]) => {
+          if (entry.book === book && !state.otherPlan.doneDates.includes(key)) state.otherPlan.doneDates.push(key);
+        });
+        state.books[book] = {
+          ...notes,
+          startDate: notes.startDate || dateKey(new Date()),
+          completedDate: dateKey(new Date())
+        };
+        state.otherPlan.lastRead = { book, chapter: total, date: dateKey(new Date()) };
+        saveState();
+        render();
+        queueSync();
+        if (!state.books[book].reflection) openNotePrompt('reflection', book);
+      };
+      const notes = state.books[book] || {};
+      if (!notes.lookForward) openNotePrompt('lookForward', book, action);
+      else action();
+    }
+
+    let confirmationResolver = null;
+    function showConfirmation({ eyebrow = 'Please confirm', title, message, acceptText = 'Continue', cancelText = 'Cancel' }) {
+      if (confirmationResolver) resolveConfirmation(false);
+      ui.confirmEyebrow.textContent = eyebrow;
+      ui.confirmTitle.textContent = title;
+      ui.confirmMessage.textContent = message;
+      ui.confirmAccept.textContent = acceptText;
+      ui.confirmCancel.textContent = cancelText;
+      ui.confirmModal.classList.add('open');
+      ui.confirmAccept.focus();
+      return new Promise((resolve) => { confirmationResolver = resolve; });
+    }
+
+    function resolveConfirmation(accepted) {
+      if (!confirmationResolver) return;
+      const resolve = confirmationResolver;
+      confirmationResolver = null;
+      ui.confirmModal.classList.remove('open');
+      resolve(accepted);
+    }
+
+    function openNotePrompt(kind, book, action = null) {
+      pendingAction = action;
+      ui.promptEyebrow.textContent = kind === 'lookForward' ? 'Before you begin this book' : 'Book completed';
+      ui.promptTitle.textContent = kind === 'lookForward' ? `Before you read ${book}` : `You finished ${book}!`;
+      ui.promptQuestion.textContent = kind === 'lookForward'
+        ? `What are you looking forward to discovering, understanding, or noticing as you read ${book}?`
+        : `What stood out to you in ${book}? What did you learn, and what would you like to put into practice?`;
+      ui.promptLabel.textContent = kind === 'lookForward' ? 'What are you looking forward to?' : 'Your reflection';
+      ui.promptAnswer.value = (state.books[book] && state.books[book][kind]) || '';
+      ui.savePrompt.textContent = kind === 'lookForward' ? 'Save and continue' : 'Save reflection';
+      ui.promptModal.dataset.book = book;
+      ui.promptModal.dataset.kind = kind;
+      ui.promptModal.classList.add('open');
+      ui.promptAnswer.focus();
+    }
+
+    function closePrompt() {
+      ui.promptModal.classList.remove('open');
+      pendingAction = null;
+    }
+
+    function savePrompt() {
+      const answer = ui.promptAnswer.value.trim();
+      if (!answer) {
+        ui.promptAnswer.focus();
+        return;
+      }
+      const book = ui.promptModal.dataset.book;
+      const kind = ui.promptModal.dataset.kind;
+      const previous = state.books[book] || {};
+      state.books[book] = {
+        ...previous,
+        startDate: previous.startDate || dateKey(new Date()),
+        [kind]: answer,
+        completedDate: kind === 'reflection' ? (previous.completedDate || dateKey(new Date())) : (previous.completedDate || '')
+      };
+      const action = pendingAction;
+      closePrompt();
+      saveState();
+      if (action) action();
+      else {
+        render();
+        queueSync();
+      }
+    }
+
+    function queueSync() {
+      clearTimeout(syncTimer);
+      if (!state.name.trim()) {
+        ui.syncStatus.textContent = 'Saved on this device. Add your name on the main page to sync with the church tracker.';
+        return;
+      }
+      ui.syncStatus.textContent = 'Saved on this device. Updating the church tracker…';
+      syncTimer = setTimeout(syncParticipant, 600);
+    }
+
+    async function syncParticipant() {
+      const books = BOOKS.flatMap(([book, total]) => {
+        const completed = completedForBook(book);
+        const notes = state.books[book] || {};
+        if (!completed.size && !notes.startDate && !notes.lookForward && !notes.reflection) return [];
+        return [{
+          book,
+          startDate: notes.startDate || dateKey(new Date()),
+          chaptersCompleted: completed.size,
+          completedChapterNumbers: [...completed].sort((first, second) => first - second),
+          completedDate: completed.size === total ? (notes.completedDate || dateKey(new Date())) : '',
+          lookForward: notes.lookForward || '',
+          reflection: notes.reflection || '',
+          readingRhythm: state.otherPlan.cadences[book] || '',
+          progress: completed.size / total
+        }];
+      });
+      const lastRead = state.otherPlan.lastRead;
+      try {
+        await fetch(TRACKER_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            deviceId: state.deviceId,
+            name: state.name.trim(),
+            completed: allCompletedChapters().size,
+            currentBook: lastRead ? lastRead.book : (getLatestCalendarReading() || {}).book || '',
+            currentReading: lastRead
+              ? `${lastRead.book} ${lastRead.chapter}`
+              : ((getLatestCalendarReading() || {}).reading || ''),
+            planType: 'customized',
+            planActive: state.otherPlan.selectedBooks.some((book) => !state.otherPlan.pausedBooks.includes(book)),
+            planSchedule: Object.entries(state.otherPlan.schedule).map(([date, entry]) => ({
+              date,
+              book: entry.book,
+              chapter: Number(entry.chapter)
+            })),
+            bookRecords: books
+          })
+        });
+        ui.syncStatus.textContent = 'Update submitted. Check the Participants sheet to confirm it was saved.';
+      } catch {
+        ui.syncStatus.textContent = 'Saved on this device. Could not connect to the church tracker.';
+      }
+    }
+
+    function fetchParticipantProgress() {
+      return new Promise((resolve) => {
+        const callbackName = `mbcProgress_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+        const script = document.createElement('script');
+        const timeout = setTimeout(() => {
+          cleanup();
+          resolve(null);
+        }, 10000);
+        function cleanup() {
+          clearTimeout(timeout);
+          delete window[callbackName];
+          script.remove();
+        }
+        window[callbackName] = (result) => {
+          cleanup();
+          resolve(result);
+        };
+        script.onerror = () => {
+          cleanup();
+          resolve(null);
+        };
+        const query = new URLSearchParams({
+          action: 'participant-progress',
+          deviceId: state.deviceId,
+          callback: callbackName
+        });
+        script.src = `${TRACKER_URL}?${query.toString()}`;
+        document.head.append(script);
+      });
+    }
+
+    async function refreshProgressFromTracker() {
+      if (!TRACKER_URL) return;
+      const result = await fetchParticipantProgress();
+      if (!result || result.status !== 'ok' || !result.participantFound || Number(result.progressVersion) < 2) return;
+
+      const chaptersByBook = new Map();
+      const completedDatesByBook = new Map();
+      (Array.isArray(result.books) ? result.books : []).forEach((record) => {
+        const info = bookInfo(record.book);
+        if (!info) return;
+        const chapters = [...new Set((Array.isArray(record.completedChapterNumbers) ? record.completedChapterNumbers : [])
+          .map(Number).filter((chapter) => Number.isInteger(chapter) && chapter >= 1 && chapter <= info[1]))];
+        chaptersByBook.set(record.book, chapters);
+        completedDatesByBook.set(record.book, String(record.completedDate || ''));
+      });
+
+      state.done = Object.entries(buildCalendarPlan()).flatMap(([key, reading]) => {
+        const chapter = Number(reading.reading.match(/(\d+)$/)?.[1]);
+        return chaptersByBook.get(reading.book)?.includes(chapter) ? [key] : [];
+      });
+      state.otherPlan.completedChapters = Object.fromEntries(chaptersByBook);
+      Object.keys(state.books).forEach((book) => {
+        const info = bookInfo(book);
+        if (!info) return;
+        state.books[book] = {
+          ...state.books[book],
+          completedDate: chaptersByBook.get(book)?.length === info[1] ? (completedDatesByBook.get(book) || '') : ''
+        };
+      });
+      state.otherPlan.doneDates = Object.entries(state.otherPlan.schedule).flatMap(([key, entry]) =>
+        chaptersByBook.get(entry.book)?.includes(Number(entry.chapter)) ? [key] : []
+      );
+      saveState();
+      render();
+    }
+
+    function buildCalendarPlan() {
+      const chapters = BOOKS.flatMap(([book, count]) => Array.from({ length: count }, (_, index) => ({ book, reading: `${book} ${index + 1}` })));
+      const result = {};
+      let index = 0;
+      for (let date = new Date(2027, 0, 1); date <= new Date(2027, 11, 31); date.setDate(date.getDate() + 1)) {
+        const key = dateKey(date);
+        if (date.getDay() !== 0 && date.getDay() !== 6 && chapters[index]) {
+          result[key] = chapters[index];
+          index += 1;
+        }
+      }
+      return result;
+    }
+
+    function getLatestCalendarReading() {
+      const calendarPlan = buildCalendarPlan();
+      const latestKey = [...state.done].sort().reverse().find((key) => calendarPlan[key]);
+      return latestKey ? calendarPlan[latestKey] : null;
+    }
+
+    function bookInfo(book) { return BOOKS.find(([name]) => name === book); }
+    function dateKey(date) { return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`; }
+  </script>
+</body>
+</html>

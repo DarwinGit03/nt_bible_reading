@@ -40,7 +40,7 @@ button { cursor: pointer; }
 .mark { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 14px; background: var(--pine); color: #fff; font: 20px Georgia, serif; }
 .brand small { display: block; margin-top: 2px; color: var(--muted); font-size: 11px; font-weight: 550; letter-spacing: .12em; text-transform: uppercase; }
 .top-actions { display: flex; align-items: center; gap: 10px; }
-.icon-btn, .outline-btn { padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--pine); font-weight: 650; }
+.icon-btn, .outline-btn { padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--pine); font-weight: 650; text-decoration: none; }
 .outline-btn:hover, .icon-btn:hover { border-color: var(--gold); }
 .hero { position: relative; overflow: hidden; margin-bottom: 22px; padding: 35px 38px; border-radius: 24px; background: var(--pine); color: #fff; box-shadow: var(--shadow); }
 .hero::after { position: absolute; top: -160px; right: -70px; width: 380px; height: 380px; border: 1px solid #ffffff1f; border-radius: 50%; box-shadow: 0 0 0 42px #ffffff09, 0 0 0 84px #ffffff07; content: ""; }
@@ -50,10 +50,27 @@ button { cursor: pointer; }
 .hero-bottom { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 9px 18px; max-width: 720px; margin-top: 25px; }
 .progress-track { flex: 1; overflow: hidden; height: 7px; border-radius: 10px; background: #ffffff2c; }
 .progress-fill { width: 0; height: 100%; border-radius: inherit; background: var(--gold); transition: width .25s; }
-.progress-copy { color: #e9eee9; font-size: 13px; white-space: nowrap; }
-.pace-status { grid-column: 1 / -1; color: #e6c987; font-size: 12px; font-weight: 700; }
-.pace-detail { grid-column: 1 / -1; margin: 0; color: #d0ded8; font-size: 11px; line-height: 1.45; }
+.progress-copy { grid-column: 2; grid-row: 1; color: #e9eee9; font-size: 13px; white-space: nowrap; }
+.pace-status { grid-column: 1; grid-row: 1; justify-self: start; padding: 6px 10px; border: 1px solid #ffffff30; border-radius: 999px; background: #ffffff12; color: #f0d58f; font-size: 12px; font-weight: 750; }
+.progress-track { grid-column: 1 / -1; grid-row: 2; width: 100%; }
+.pace-detail { grid-column: 1 / -1; grid-row: 3; margin: 0; color: #d0ded8; font-size: 11px; line-height: 1.45; }
 .pace-banner { display: none; }
+.overview-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: -5px 0 22px; }
+.overview-stat { display: flex; min-width: 0; min-height: 88px; flex-direction: column; justify-content: center; padding: 13px 16px; border: 1px solid var(--line); border-radius: 15px; background: var(--paper); color: var(--muted); text-align: left; box-shadow: var(--shadow); }
+button.overview-stat { width: 100%; cursor: pointer; }
+button.overview-stat:hover, button.overview-stat:focus-visible { border-color: var(--gold); outline: none; }
+.overview-stat-label { display: block; font-size: 11px; }
+.overview-stat-value { display: block; overflow: hidden; margin-top: 3px; color: var(--pine); font: 500 23px/1.15 Georgia, serif; text-overflow: ellipsis; white-space: nowrap; }
+.overview-stat-hint { display: block; margin-top: 4px; font-size: 10px; }
+.book-progress-modal { width: min(100%, 620px); }
+.book-progress-list { display: grid; gap: 9px; max-height: 58vh; overflow-y: auto; padding: 2px 4px 2px 0; }
+.book-progress-item { padding: 11px 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.book-progress-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 7px; }
+.book-progress-name { color: var(--pine); font: 600 15px Georgia, serif; }
+.book-progress-count { color: var(--muted); font-size: 11px; white-space: nowrap; }
+.book-progress-track { height: 7px; overflow: hidden; border-radius: 9px; background: #eeece5; }
+.book-progress-fill { height: 100%; border-radius: inherit; background: var(--gold); transition: width .25s; }
+.book-progress-percent { display: block; margin-top: 5px; color: var(--muted); font-size: 10px; text-align: right; }
 
 /* Calendar and individual reading day cards. */
 .layout { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(260px, .75fr); gap: 22px; align-items: start; }
@@ -106,7 +123,7 @@ button { cursor: pointer; }
 /* Help dialog and temporary confirmation message. */
 .modal-backdrop { position: fixed; z-index: 5; inset: 0; display: none; place-items: center; padding: 18px; background: #10211dcc; }
 .modal-backdrop.open { display: grid; }
-.modal { width: min(100%, 480px); padding: 25px; border-radius: 20px; background: var(--paper); box-shadow: 0 24px 80px #0004; }
+.modal { width: min(100%, 480px); max-height: 90vh; overflow-y: auto; padding: 25px; border-radius: 20px; background: var(--paper); box-shadow: 0 24px 80px #0004; }
 .modal h2 { margin: 0 0 12px; color: var(--pine); font: 500 26px Georgia, serif; }
 .modal p, .modal li { color: #53615c; font-size: 13px; line-height: 1.55; }
 .modal ol { padding-left: 20px; }
@@ -135,9 +152,15 @@ footer { margin-top: 24px; color: var(--muted); font-size: 11px; text-align: cen
   .topbar { margin-bottom: 17px; }
   .brand { font-size: 13px; }
   .mark { width: 37px; height: 37px; }
+  .top-actions { flex-wrap: wrap; justify-content: flex-end; }
   .top-actions .outline-btn { padding: 9px 10px; font-size: 11px; }
   .hero { padding: 25px 20px; border-radius: 18px; }
   .hero p { font-size: 13px; }
+  .hero-bottom { grid-template-columns: minmax(0, 1fr) auto; }
+  .overview-stats { gap: 7px; margin-bottom: 15px; }
+  .overview-stat { min-height: 78px; padding: 10px; border-radius: 12px; }
+  .overview-stat-value { font-size: 19px; }
+  .overview-stat-hint { font-size: 9px; }
   .layout { gap: 14px; }
   .calendar-card { padding: 14px 9px; border-radius: 16px; }
   .calendar-head { padding: 0 5px; }
@@ -178,6 +201,8 @@ footer { margin-top: 24px; color: var(--muted); font-size: 11px; text-align: cen
         </div>
       </div>
       <div class="top-actions">
+        <button class="outline-btn" id="bookNotesBtn" type="button">Book notes</button>
+        <a class="outline-btn" href="other_plan/">Customize plans</a>
         <button class="outline-btn" id="howBtn" type="button">How it works</button>
       </div>
     </header>
@@ -194,6 +219,22 @@ footer { margin-top: 24px; color: var(--muted); font-size: 11px; text-align: cen
         <div class="progress-copy"><strong id="heroCount">0</strong> / 260 chapters</div>
         <strong class="pace-status" id="paceTitle" aria-live="polite">Your reading pace</strong>
         <p class="pace-detail" id="paceMessage">Your pace will appear here.</p>
+      </div>
+    </section>
+
+    <section class="overview-stats" aria-label="Reading plan summary">
+      <div class="overview-stat">
+        <span class="overview-stat-label">Chapters complete</span>
+        <strong class="overview-stat-value"><span id="topChapterCount">0</span> / 260</strong>
+      </div>
+      <button class="overview-stat" id="bookProgressButton" type="button" aria-haspopup="dialog" aria-controls="bookProgressModal">
+        <span class="overview-stat-label">Books complete</span>
+        <strong class="overview-stat-value"><span id="topBookCount">0</span> / 27</strong>
+        <span class="overview-stat-hint">View progress for every book</span>
+      </button>
+      <div class="overview-stat">
+        <span class="overview-stat-label">Participant</span>
+        <strong class="overview-stat-value" id="topParticipantName">On this device</strong>
       </div>
     </section>
 
@@ -276,6 +317,7 @@ footer { margin-top: 24px; color: var(--muted); font-size: 11px; text-align: cen
         <li>Choose a weekday and read the chapter shown on the calendar.</li>
         <li>Tap a chapter checkbox to mark it complete. When you begin a new Bible book, add a short note about what you look forward to reading.</li>
         <li>After all chapters in a book are checked, share a short reflection about what stood out and what you learned.</li>
+        <li>Use Customize plans to choose a New Testament book and set a daily or weekday rhythm. Its progress counts toward your New Testament total.</li>
         <li>Your banner shows whether you are behind, on pace, or ahead of the weekday plan.</li>
         <li>Weekends and December 31 are set aside for reflection or catching up.</li>
         <li>To join the optional church tracker, enter your name and save an update. Your church administrator must configure the Apps Script URL in this page before sync can be enabled.</li>
@@ -297,6 +339,37 @@ footer { margin-top: 24px; color: var(--muted); font-size: 11px; text-align: cen
         <button class="outline-btn" id="cancelBookPrompt" type="button">Not now</button>
         <button class="sync-btn" id="saveBookPrompt" type="button" style="width:auto;margin:0">Save reflection</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Participants can review and edit notes for any New Testament book. -->
+  <div class="modal-backdrop" id="bookNotesModal" role="dialog" aria-modal="true" aria-labelledby="bookNotesTitle">
+    <div class="modal reflection-modal">
+      <button class="modal-close" id="closeBookNotes" type="button" aria-label="Close">×</button>
+      <div class="eyebrow">Your reading journal</div>
+      <h2 id="bookNotesTitle">Book notes</h2>
+      <label class="form-label" for="bookNotesSelect">Choose a book</label>
+      <select class="name-input" id="bookNotesSelect"></select>
+      <label class="form-label" for="lookForwardEdit">What you look forward to</label>
+      <textarea id="lookForwardEdit" maxlength="2000" placeholder="What do you hope to discover in this book?"></textarea>
+      <label class="form-label" for="reflectionEdit">Your reflection</label>
+      <textarea id="reflectionEdit" maxlength="2000" placeholder="What stood out, what did you learn, and what will you practice?"></textarea>
+      <div class="modal-actions">
+        <button class="outline-btn" id="cancelBookNotes" type="button">Cancel</button>
+        <button class="sync-btn" id="saveBookNotes" type="button" style="width:auto;margin:0">Save notes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Per-book progress combines completed chapters from both reading plans. -->
+  <div class="modal-backdrop" id="bookProgressModal" role="dialog" aria-modal="true" aria-labelledby="bookProgressTitle">
+    <div class="modal book-progress-modal">
+      <button class="modal-close" id="closeBookProgress" type="button" aria-label="Close">×</button>
+      <div class="eyebrow">Your reading journey</div>
+      <h2 id="bookProgressTitle">Progress by book</h2>
+      <p>Chapter totals combine your yearly plan and customized plans. Each chapter is counted once.</p>
+      <div class="book-progress-list" id="bookProgressList"></div>
+      <div class="modal-actions"><button class="outline-btn" id="doneBookProgress" type="button">Done</button></div>
     </div>
   </div>
 
@@ -334,6 +407,9 @@ footer { margin-top: 24px; color: var(--muted); font-size: 11px; text-align: cen
     nextMonth: document.getElementById('nextMonth'),
     heroCount: document.getElementById('heroCount'),
     statCount: document.getElementById('statCount'),
+    topChapterCount: document.getElementById('topChapterCount'),
+    topBookCount: document.getElementById('topBookCount'),
+    topParticipantName: document.getElementById('topParticipantName'),
     heroFill: document.getElementById('heroFill'),
     sideFill: document.getElementById('sideFill'),
     memberName: document.getElementById('memberName'),
@@ -348,6 +424,14 @@ footer { margin-top: 24px; color: var(--muted); font-size: 11px; text-align: cen
     bookPromptLabel: document.getElementById('bookPromptLabel'),
     bookPromptAnswer: document.getElementById('bookPromptAnswer'),
     saveBookPrompt: document.getElementById('saveBookPrompt'),
+    bookNotesButton: document.getElementById('bookNotesBtn'),
+    bookNotesModal: document.getElementById('bookNotesModal'),
+    bookProgressButton: document.getElementById('bookProgressButton'),
+    bookProgressModal: document.getElementById('bookProgressModal'),
+    bookProgressList: document.getElementById('bookProgressList'),
+    bookNotesSelect: document.getElementById('bookNotesSelect'),
+    lookForwardEdit: document.getElementById('lookForwardEdit'),
+    reflectionEdit: document.getElementById('reflectionEdit'),
     helpModal: document.getElementById('helpModal'),
     toast: document.getElementById('toast')
   };
@@ -363,8 +447,10 @@ footer { margin-top: 24px; color: var(--muted); font-size: 11px; text-align: cen
   let activeBookPrompt = null;
 
   ui.memberName.value = state.name;
+  populateBookNotesSelect();
   renderCalendar();
   registerEventListeners();
+  void refreshProgressFromTracker();
 
   // First-time visitors see the instructions until they save a name.
   if (!state.name.trim()) {
@@ -401,7 +487,10 @@ footer { margin-top: 24px; color: var(--muted); font-size: 11px; text-align: cen
   }
 
   function loadState() {
-    const defaults = { done: [], deviceId: createDeviceId(), name: '', books: {} };
+    const defaults = {
+      done: [], deviceId: createDeviceId(), name: '', books: {},
+      otherPlan: { selectedBooks: [], cadences: {}, completedChapters: {}, lastRead: null }
+    };
 
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
@@ -413,7 +502,20 @@ footer { margin-top: 24px; color: var(--muted); font-size: 11px; text-align: cen
           name: typeof saved.name === 'string' ? saved.name : '',
           books: saved.books && typeof saved.books === 'object' && !Array.isArray(saved.books)
             ? saved.books
-            : {}
+            : {},
+          otherPlan: {
+            ...defaults.otherPlan,
+            ...(saved.otherPlan && typeof saved.otherPlan === 'object' ? saved.otherPlan : {}),
+            selectedBooks: Array.isArray(saved.otherPlan && saved.otherPlan.selectedBooks)
+              ? saved.otherPlan.selectedBooks
+              : [],
+            cadences: saved.otherPlan && saved.otherPlan.cadences && typeof saved.otherPlan.cadences === 'object'
+              ? saved.otherPlan.cadences
+              : {},
+            completedChapters: saved.otherPlan && saved.otherPlan.completedChapters && typeof saved.otherPlan.completedChapters === 'object'
+              ? saved.otherPlan.completedChapters
+              : {}
+          }
         };
       }
     } catch {
@@ -544,22 +646,94 @@ footer { margin-top: 24px; color: var(--muted); font-size: 11px; text-align: cen
   }
 
   function updateProgress() {
-    const completedCount = state.done.filter((dateKey) =>
-      plan[dateKey] && !plan[dateKey].reflection
-    ).length;
+    const completedCount = getTotalCompletedChapters();
     const percentage = Math.round((completedCount / 260) * 100);
+    const completedBooks = BOOKS.filter(([book]) => isBookComplete(book)).length;
 
     ui.heroCount.textContent = completedCount;
     ui.statCount.textContent = completedCount;
+    ui.topChapterCount.textContent = completedCount;
+    ui.topBookCount.textContent = completedBooks;
+    ui.topParticipantName.textContent = state.name.trim() || 'On this device';
     ui.heroFill.style.width = `${percentage}%`;
     ui.sideFill.style.width = `${percentage}%`;
     updateReadingPace(completedCount);
+    if (ui.bookProgressModal.classList.contains('open')) renderBookProgressList();
+  }
+
+  function openBookProgress() {
+    renderBookProgressList();
+    ui.bookProgressModal.classList.add('open');
+    document.getElementById('closeBookProgress').focus();
+  }
+
+  function closeBookProgress() {
+    ui.bookProgressModal.classList.remove('open');
+    ui.bookProgressButton.focus();
+  }
+
+  function renderBookProgressList() {
+    ui.bookProgressList.replaceChildren();
+    BOOKS.forEach(([book, total]) => {
+      const count = getBookChapterCount(book);
+      const percentage = Math.round((count / total) * 100);
+      const item = document.createElement('article');
+      item.className = 'book-progress-item';
+
+      const heading = document.createElement('div');
+      heading.className = 'book-progress-head';
+      const name = document.createElement('strong');
+      name.className = 'book-progress-name';
+      name.textContent = book;
+      const countLabel = document.createElement('span');
+      countLabel.className = 'book-progress-count';
+      countLabel.textContent = `${count} / ${total} chapters`;
+      heading.append(name, countLabel);
+
+      const track = document.createElement('div');
+      track.className = 'book-progress-track';
+      track.setAttribute('role', 'progressbar');
+      track.setAttribute('aria-label', `${book} completion`);
+      track.setAttribute('aria-valuemin', '0');
+      track.setAttribute('aria-valuemax', String(total));
+      track.setAttribute('aria-valuenow', String(count));
+      const fill = document.createElement('div');
+      fill.className = 'book-progress-fill';
+      fill.style.width = `${percentage}%`;
+      track.append(fill);
+
+      const percentLabel = document.createElement('span');
+      percentLabel.className = 'book-progress-percent';
+      percentLabel.textContent = `${percentage}% complete`;
+      item.append(heading, track, percentLabel);
+      ui.bookProgressList.append(item);
+    });
   }
 
   function getBookChapterCount(book) {
-    return Object.keys(plan).filter((dateKey) =>
-      plan[dateKey].book === book && state.done.includes(dateKey)
-    ).length;
+    return getCompletedBookChapters(book).size;
+  }
+
+  function getCompletedBookChapters(book) {
+    const completed = new Set();
+    Object.entries(plan).forEach(([dateKey, schedule]) => {
+      if (schedule.book !== book || !state.done.includes(dateKey)) return;
+      const chapterNumber = Number(schedule.reading.match(/(\d+)$/)?.[1]);
+      if (chapterNumber) completed.add(chapterNumber);
+    });
+
+    const otherChapters = state.otherPlan.completedChapters[book];
+    if (Array.isArray(otherChapters)) {
+      otherChapters.forEach((chapter) => {
+        const chapterNumber = Number(chapter);
+        if (chapterNumber > 0 && chapterNumber <= getBookTotal(book)) completed.add(chapterNumber);
+      });
+    }
+    return completed;
+  }
+
+  function getTotalCompletedChapters() {
+    return BOOKS.reduce((total, [book]) => total + getBookChapterCount(book), 0);
   }
 
   function getBookTotal(book) {
@@ -587,20 +761,20 @@ footer { margin-top: 24px; color: var(--muted); font-size: 11px; text-align: cen
 
     if (expectedCount === 0) {
       ui.paceTitle.textContent = completedCount > 0
-        ? `${completedCount} chapter${completedCount === 1 ? '' : 's'} ahead`
-        : 'On track';
+        ? `Ahead by ${completedCount} chapter${completedCount === 1 ? '' : 's'}`
+        : 'On pace';
       ui.paceMessage.textContent = completedCount > 0
         ? `You have already read ${completedCount} chapter${completedCount === 1 ? '' : 's'}.`
         : 'No weekday chapters are due yet.';
     } else if (difference > 0) {
-      ui.paceTitle.textContent = `${difference} chapter${difference === 1 ? '' : 's'} ahead`;
+      ui.paceTitle.textContent = `Ahead by ${difference} chapter${difference === 1 ? '' : 's'}`;
       ui.paceMessage.textContent = `You have completed ${completedCount} chapters; ${expectedCount} were scheduled by today. Keep your steady rhythm.`;
     } else if (difference < 0) {
       const behind = Math.abs(difference);
-      ui.paceTitle.textContent = `${behind} chapter${behind === 1 ? '' : 's'} to catch up`;
+      ui.paceTitle.textContent = `Behind by ${behind} chapter${behind === 1 ? '' : 's'}`;
       ui.paceMessage.textContent = `The weekday plan has ${expectedCount} chapters scheduled by today, and you have marked ${completedCount}. Weekends are open for catching up at your own pace.`;
     } else {
-      ui.paceTitle.textContent = 'You are on pace';
+      ui.paceTitle.textContent = 'On pace';
       ui.paceMessage.textContent = `You have completed the ${expectedCount} weekday chapter${expectedCount === 1 ? '' : 's'} scheduled by today.`;
     }
   }
@@ -614,6 +788,14 @@ footer { margin-top: 24px; color: var(--muted); font-size: 11px; text-align: cen
     document.getElementById('closeBookModal').addEventListener('click', cancelBookPrompt);
     document.getElementById('cancelBookPrompt').addEventListener('click', cancelBookPrompt);
     ui.saveBookPrompt.addEventListener('click', saveBookPrompt);
+    ui.bookNotesButton.addEventListener('click', openBookNotes);
+    ui.bookProgressButton.addEventListener('click', openBookProgress);
+    document.getElementById('closeBookProgress').addEventListener('click', closeBookProgress);
+    document.getElementById('doneBookProgress').addEventListener('click', closeBookProgress);
+    document.getElementById('closeBookNotes').addEventListener('click', closeBookNotes);
+    document.getElementById('cancelBookNotes').addEventListener('click', closeBookNotes);
+    document.getElementById('saveBookNotes').addEventListener('click', saveBookNotes);
+    ui.bookNotesSelect.addEventListener('change', loadSelectedBookNotes);
 
     ui.helpModal.addEventListener('click', (event) => {
       if (event.target === ui.helpModal) closeHelp();
@@ -621,9 +803,19 @@ footer { margin-top: 24px; color: var(--muted); font-size: 11px; text-align: cen
     ui.bookModal.addEventListener('click', (event) => {
       if (event.target === ui.bookModal) cancelBookPrompt();
     });
+    ui.bookNotesModal.addEventListener('click', (event) => {
+      if (event.target === ui.bookNotesModal) closeBookNotes();
+    });
+    ui.bookProgressModal.addEventListener('click', (event) => {
+      if (event.target === ui.bookProgressModal) closeBookProgress();
+    });
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && ui.bookModal.classList.contains('open')) {
         cancelBookPrompt();
+      } else if (event.key === 'Escape' && ui.bookNotesModal.classList.contains('open')) {
+        closeBookNotes();
+      } else if (event.key === 'Escape' && ui.bookProgressModal.classList.contains('open')) {
+        closeBookProgress();
       } else if (event.key === 'Escape') {
         closeHelp();
       }
@@ -632,6 +824,7 @@ footer { margin-top: 24px; color: var(--muted); font-size: 11px; text-align: cen
     ui.memberName.addEventListener('input', () => {
       state.name = ui.memberName.value.slice(0, 50);
       saveState();
+      ui.topParticipantName.textContent = state.name.trim() || 'On this device';
     });
     ui.syncButton.addEventListener('click', syncParticipant);
   }
@@ -639,6 +832,55 @@ footer { margin-top: 24px; color: var(--muted); font-size: 11px; text-align: cen
   function changeMonth(amount) {
     visibleMonth = Math.max(0, Math.min(11, visibleMonth + amount));
     renderCalendar();
+  }
+
+  function populateBookNotesSelect() {
+    ui.bookNotesSelect.replaceChildren(...BOOKS.map(([book]) => {
+      const option = document.createElement('option');
+      option.value = book;
+      option.textContent = book;
+      return option;
+    }));
+    loadSelectedBookNotes();
+  }
+
+  function openBookNotes() {
+    loadSelectedBookNotes();
+    ui.bookNotesModal.classList.add('open');
+    ui.bookNotesSelect.focus();
+  }
+
+  function closeBookNotes() {
+    ui.bookNotesModal.classList.remove('open');
+  }
+
+  function loadSelectedBookNotes() {
+    const bookState = state.books[ui.bookNotesSelect.value] || {};
+    ui.lookForwardEdit.value = bookState.lookForward || '';
+    ui.reflectionEdit.value = bookState.reflection || '';
+  }
+
+  function saveBookNotes() {
+    const book = ui.bookNotesSelect.value;
+    const existing = state.books[book] || {};
+    const lookForward = ui.lookForwardEdit.value.trim();
+    const reflection = ui.reflectionEdit.value.trim();
+    const hasReadingOrNotes = getBookChapterCount(book) > 0 || lookForward || reflection;
+
+    state.books[book] = {
+      ...existing,
+      startDate: existing.startDate || (hasReadingOrNotes ? currentDateKey() : ''),
+      lookForward,
+      reflection,
+      completedDate: getBookChapterCount(book) === getBookTotal(book) && getBookChapterCount(book) > 0
+        ? (existing.completedDate || currentDateKey())
+        : ''
+    };
+
+    saveState();
+    closeBookNotes();
+    scheduleProgressSync();
+    showToast(`${book} notes saved`);
   }
 
   function openHelp() {
@@ -746,14 +988,13 @@ footer { margin-top: 24px; color: var(--muted); font-size: 11px; text-align: cen
     const name = state.name.trim();
     if (!name) return;
 
-    const completed = state.done.filter((dateKey) =>
-      plan[dateKey] && !plan[dateKey].reflection
-    ).length;
+    const completed = getTotalCompletedChapters();
     const orderedChapters = Object.entries(plan)
       .filter(([, schedule]) => schedule.reading)
       .sort(([first], [second]) => first.localeCompare(second));
     const latestChapter = [...orderedChapters].reverse().find(([dateKey]) => state.done.includes(dateKey));
     const currentSchedule = latestChapter ? latestChapter[1] : null;
+    const latestOtherRead = state.otherPlan.lastRead;
     const bookRecords = BOOKS.flatMap(([book]) => {
       const chapterCount = getBookChapterCount(book);
       const savedBook = state.books[book] || {};
@@ -766,11 +1007,13 @@ footer { margin-top: 24px; color: var(--muted); font-size: 11px; text-align: cen
       const total = getBookTotal(book);
       return [{
         book,
-        startDate: savedBook.startDate || firstDoneDate || currentDateKey(),
+        startDate: savedBook.startDate || firstDoneDate || (latestOtherRead && latestOtherRead.book === book ? latestOtherRead.date : '') || currentDateKey(),
         chaptersCompleted: chapterCount,
+        completedChapterNumbers: [...getCompletedBookChapters(book)].sort((first, second) => first - second),
         completedDate: chapterCount === total ? (savedBook.completedDate || currentDateKey()) : '',
         lookForward: savedBook.lookForward || '',
         reflection: savedBook.reflection || '',
+        readingRhythm: state.otherPlan.cadences[book] || '',
         progress: total ? chapterCount / total : 0
       }];
     });
@@ -789,8 +1032,9 @@ footer { margin-top: 24px; color: var(--muted); font-size: 11px; text-align: cen
           deviceId: state.deviceId,
           name,
           completed,
-          currentBook: currentSchedule?.book || '',
-          currentReading: currentSchedule?.reading || '',
+          currentBook: latestOtherRead?.book || currentSchedule?.book || '',
+          currentReading: latestOtherRead ? `${latestOtherRead.book} ${latestOtherRead.chapter}` : (currentSchedule?.reading || ''),
+          planType: 'yearly',
           bookRecords
         })
       });
@@ -808,6 +1052,74 @@ footer { margin-top: 24px; color: var(--muted); font-size: 11px; text-align: cen
         scheduleProgressSync();
       }
     }
+  }
+
+  function fetchParticipantProgress() {
+    return new Promise((resolve) => {
+      const callbackName = `mbcProgress_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+      const script = document.createElement('script');
+      const timeout = setTimeout(() => {
+        cleanup();
+        resolve(null);
+      }, 10000);
+      function cleanup() {
+        clearTimeout(timeout);
+        delete window[callbackName];
+        script.remove();
+      }
+      window[callbackName] = (result) => {
+        cleanup();
+        resolve(result);
+      };
+      script.onerror = () => {
+        cleanup();
+        resolve(null);
+      };
+      const query = new URLSearchParams({
+        action: 'participant-progress',
+        deviceId: state.deviceId,
+        callback: callbackName
+      });
+      script.src = `${TRACKER_URL}?${query.toString()}`;
+      document.head.append(script);
+    });
+  }
+
+  async function refreshProgressFromTracker() {
+    if (!TRACKER_URL) return;
+    const result = await fetchParticipantProgress();
+    if (!result || result.status !== 'ok' || !result.participantFound || Number(result.progressVersion) < 2) return;
+
+    const chaptersByBook = new Map();
+    const completedDatesByBook = new Map();
+    (Array.isArray(result.books) ? result.books : []).forEach((record) => {
+      const info = BOOKS.find(([book]) => book === record.book);
+      if (!info) return;
+      const chapters = [...new Set((Array.isArray(record.completedChapterNumbers) ? record.completedChapterNumbers : [])
+        .map(Number).filter((chapter) => Number.isInteger(chapter) && chapter >= 1 && chapter <= info[1]))];
+      chaptersByBook.set(record.book, chapters);
+      completedDatesByBook.set(record.book, String(record.completedDate || ''));
+    });
+
+    state.done = Object.entries(plan).flatMap(([dateKey, schedule]) => {
+      if (!schedule.book) return [];
+      const chapter = Number(schedule.reading.match(/(\d+)$/)?.[1]);
+      return chaptersByBook.get(schedule.book)?.includes(chapter) ? [dateKey] : [];
+    });
+    state.otherPlan.completedChapters = Object.fromEntries(chaptersByBook);
+    Object.keys(state.books).forEach((book) => {
+      const [, total] = BOOKS.find(([knownBook]) => knownBook === book) || [];
+      if (!total) return;
+      state.books[book] = {
+        ...state.books[book],
+        completedDate: chaptersByBook.get(book)?.length === total ? (completedDatesByBook.get(book) || '') : ''
+      };
+    });
+    state.otherPlan.doneDates = Object.entries(state.otherPlan.schedule).flatMap(([dateKey, entry]) =>
+      chaptersByBook.get(entry.book)?.includes(Number(entry.chapter)) ? [dateKey] : []
+    );
+    saveState();
+    renderCalendar();
   }
   function showToast(message) {
     ui.toast.textContent = message;
